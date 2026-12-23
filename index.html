@@ -27,12 +27,13 @@
         <span class="font-extrabold tracking-tight text-sm text-white">SANGAM<span class="text-lime-400">RUN</span></span>
       </a>
 
-      <nav class="hidden md:flex items-center gap-5 text-xs text-slate-300">
+      <nav class="hidden md:flex items-center gap-4 text-xs text-slate-300 whitespace-nowrap">
         <a href="#programs" onclick="showHome('programs'); return false;" class="hover:text-lime-400 transition">프로그램</a>
         <a href="#course-map" onclick="showHome('course-map'); return false;" class="hover:text-lime-400 transition">코스 맵</a>
         <button type="button" id="nav-calc-desktop" onclick="showView('calc')" class="hover:text-lime-400 transition cursor-pointer">페이스 계산기</button>
         <a href="#running-courses" onclick="showHome('running-courses'); return false;" class="hover:text-lime-400 transition">러닝코스</a>
         <button type="button" id="nav-races-desktop" onclick="showView('races')" class="hover:text-lime-400 transition cursor-pointer">대회일정</button>
+        <button type="button" id="nav-attendance-desktop" onclick="showView('attendance')" class="hover:text-lime-400 transition cursor-pointer">출석</button>
         <a href="#faq" onclick="showHome('faq'); return false;" class="hover:text-lime-400 transition">FAQ</a>
         <button type="button" id="nav-members-desktop" onclick="showView('members')" class="hover:text-lime-400 transition cursor-pointer">회원명단</button>
       </nav>
@@ -48,6 +49,7 @@
       <button type="button" id="nav-calc-mobile" onclick="showView('calc')" class="hover:text-lime-400 cursor-pointer">페이스 계산기</button>
       <a href="#running-courses" onclick="showHome('running-courses'); return false;" class="hover:text-lime-400">러닝코스</a>
       <button type="button" id="nav-races-mobile" onclick="showView('races')" class="hover:text-lime-400 cursor-pointer">대회일정</button>
+      <button type="button" id="nav-attendance-mobile" onclick="showView('attendance')" class="hover:text-lime-400 cursor-pointer">출석</button>
       <a href="#faq" onclick="showHome('faq'); return false;" class="hover:text-lime-400">FAQ</a>
       <button type="button" id="nav-members-mobile" onclick="showView('members')" class="hover:text-lime-400 cursor-pointer">회원명단</button>
     </nav>
@@ -94,6 +96,30 @@
 
   <!-- Main Content -->
   <main class="max-w-4xl mx-auto px-5 py-10 space-y-12">
+
+    <!-- 0. 상암 월드컵공원 실시간 러닝 날씨 & 복장 추천 -->
+    <section id="weather" class="rounded-2xl bg-slate-900 border border-slate-800 p-5">
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
+        <div class="md:col-span-5 flex items-center gap-4">
+          <div id="w-icon" class="w-14 h-14 rounded-2xl bg-slate-950 border border-slate-800 flex items-center justify-center text-2xl shrink-0">🌤️</div>
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-semibold text-slate-400">상암 월드컵공원 실시간</span>
+              <span id="w-badge" class="px-2 py-0.5 rounded-full text-xs font-bold bg-slate-800 text-slate-300">불러오는 중</span>
+            </div>
+            <div class="flex items-baseline gap-2 mt-0.5">
+              <span id="w-temp" class="text-2xl font-extrabold text-white font-mono">--°C</span>
+              <span id="w-meta" class="text-xs text-slate-400">실시간 기온 조회 중...</span>
+            </div>
+          </div>
+        </div>
+        <div class="md:col-span-7 md:border-l md:border-slate-800 md:pl-5 space-y-2">
+          <div class="text-xs font-bold text-lime-400">오늘 화요 퇴근런 추천 복장</div>
+          <div id="w-outfit" class="flex flex-wrap gap-1.5"></div>
+          <div id="w-tip" class="text-xs text-slate-400"></div>
+        </div>
+      </div>
+    </section>
 
     <!-- 1. 정기런 & 벙런 안내 -->
     <section id="programs" class="scroll-mt-20">
@@ -346,8 +372,136 @@
         <button type="button" onclick="resetRaces()" class="text-slate-400 hover:text-lime-300 underline cursor-pointer">기본 일정 복원</button>
       </div>
 
+      <!-- 2027 고하마 D-Day & 목표 기록 공약 보드 -->
+      <div class="rounded-2xl bg-slate-900 border border-slate-800 p-5 sm:p-6">
+        <div class="flex flex-wrap items-center justify-between gap-4 pb-5 border-b border-slate-800">
+          <div>
+            <div class="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full bg-sky-400/15 text-sky-300 text-xs font-semibold mb-2">
+              2027.03.28 (일) · 고양종합운동장
+            </div>
+            <h2 class="text-xl font-extrabold text-white">2027 고양특례시 하프마라톤 D-Day</h2>
+            <p class="text-xs text-slate-400 mt-1">상암 러닝 단체 출전! 10K 1명 · 하프 6명 전원 완주 &amp; PB 도전 🔥</p>
+          </div>
+          <div class="flex items-center gap-3">
+            <div class="rounded-2xl bg-slate-950 border border-lime-400/40 px-5 py-3 text-center">
+              <div class="text-xs text-slate-400">대회까지</div>
+              <div id="dday-num" class="text-2xl font-extrabold text-lime-400 font-mono">D-94</div>
+            </div>
+            <div class="rounded-2xl bg-slate-950 border border-slate-800 px-4 py-3 text-center">
+              <div class="text-xs text-slate-400">접수 오픈</div>
+              <div class="text-sm font-bold text-white mt-1">1/14 (수) 14:00</div>
+            </div>
+          </div>
+        </div>
+        <div class="mt-5">
+          <div class="flex items-center justify-between mb-3">
+            <div class="text-xs font-bold text-slate-300">참가자 목표 기록 &amp; 소소한 공약</div>
+            <span class="text-xs text-slate-500">👏 눌러 응원 · 연필로 수정</span>
+          </div>
+          <div id="pledge-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+        </div>
+      </div>
+
       <!-- Races List -->
       <div id="races-list" class="rounded-2xl bg-slate-900 border border-slate-800 divide-y divide-slate-800 overflow-hidden"></div>
+    </section>
+  </div>
+
+  <!-- ATTENDANCE & SUBSIDY VIEW (Dedicated Screen) -->
+  <div id="view-attendance" class="hidden">
+    <section class="max-w-4xl mx-auto px-5 py-10 space-y-6">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <div class="text-xs font-bold uppercase tracking-wider text-lime-400">ATTENDANCE &amp; SUBSIDY</div>
+          <h1 class="text-2xl sm:text-3xl font-extrabold text-white mt-1">출석 &amp; 회사 지원금 현황</h1>
+          <p class="text-xs sm:text-sm text-slate-400 mt-1">1인 1회 이상 참여 시 회사에서 5만원 지원 (중복 지원 X · 최대 인원 × 5만원)</p>
+        </div>
+        <button type="button" onclick="showHome('top')"
+          class="px-3.5 py-2 rounded-full bg-slate-900 border border-slate-700 text-xs font-semibold text-slate-200 hover:border-lime-400/60 hover:text-lime-300 transition cursor-pointer">
+          ← 메인
+        </button>
+      </div>
+
+      <!-- Subsidy Tracker Card -->
+      <div class="rounded-2xl bg-slate-900 border border-slate-800 p-5 sm:p-6 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <div class="text-xs font-bold text-lime-400">💰 회사 동호회 지원금 확보 현황</div>
+            <div class="flex items-baseline gap-2 mt-1">
+              <span id="sub-earned" class="text-3xl font-extrabold text-white font-mono">0원</span>
+              <span id="sub-max" class="text-xs text-slate-400 font-mono">/ 최대 500,000원</span>
+            </div>
+          </div>
+          <div class="flex items-center gap-2 text-xs bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5">
+            <label for="sub-total-cap" class="text-slate-400">동호회 정원</label>
+            <input id="sub-total-cap" type="number" min="1" max="100" value="10" oninput="updateSubsidyCap()"
+              class="w-14 rounded-lg bg-slate-900 border border-slate-700 px-2 py-1 text-center text-white font-mono font-bold" />
+            <span class="text-slate-400">명 × 5만원</span>
+          </div>
+        </div>
+
+        <div class="w-full h-3 rounded-full bg-slate-950 border border-slate-800 overflow-hidden">
+          <div id="sub-bar" class="h-full rounded-full bg-gradient-to-r from-lime-400 to-emerald-400 transition-all duration-300" style="width: 0%"></div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div id="sub-summary" class="text-slate-300"></div>
+          <div id="sub-missing" class="text-amber-300"></div>
+        </div>
+      </div>
+
+      <!-- Weekly Attendance Check Table -->
+      <div class="rounded-2xl bg-slate-900 border border-slate-800 overflow-hidden">
+        <div class="px-5 py-3.5 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <div class="text-sm font-bold text-white">화요 정기런 출석 체크 &amp; 월간 거리 (km)</div>
+            <div class="text-xs text-slate-400">주차 버튼을 눌러 출석 체크하면 지원금과 랭킹이 즉시 계산됩니다.</div>
+          </div>
+          <button type="button" onclick="resetAttendance()" class="text-xs text-slate-400 hover:text-lime-300 underline cursor-pointer">이번 달 초기화</button>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs border-collapse">
+            <thead>
+              <tr class="border-b border-slate-800 bg-slate-950/60 text-slate-400">
+                <th class="py-3 px-4 font-semibold">이름</th>
+                <th class="py-3 px-3 font-semibold text-center">1주차</th>
+                <th class="py-3 px-3 font-semibold text-center">2주차</th>
+                <th class="py-3 px-3 font-semibold text-center">3주차</th>
+                <th class="py-3 px-3 font-semibold text-center">4주차</th>
+                <th class="py-3 px-3 font-semibold">지원금 (5만원)</th>
+                <th class="py-3 px-4 font-semibold text-right">월간 거리 (km)</th>
+              </tr>
+            </thead>
+            <tbody id="attendance-table-body" class="divide-y divide-slate-800/80"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Monthly Distance & Attendance Ranking -->
+      <div class="rounded-2xl bg-slate-900 border border-slate-800 p-5 sm:p-6 space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <div class="text-xs font-bold uppercase tracking-wider text-lime-400">MONTHLY RANKING</div>
+            <h2 class="text-lg font-bold text-white mt-0.5">월간 누적 거리 랭킹 &amp; 화요 출석왕</h2>
+          </div>
+          <div class="inline-flex rounded-full bg-slate-950 border border-slate-800 p-1 text-xs">
+            <button type="button" onclick="setRankMode('dist')" id="rmode-dist" class="px-3.5 py-1 rounded-full font-bold cursor-pointer transition">누적 거리 (km)</button>
+            <button type="button" onclick="setRankMode('attend')" id="rmode-attend" class="px-3.5 py-1 rounded-full font-semibold cursor-pointer transition">화요 출석왕</button>
+          </div>
+        </div>
+
+        <div class="rounded-xl bg-slate-950 border border-slate-800 p-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs mb-2">
+            <span class="font-bold text-white">🚀 상암 러닝 이달의 합산 거리: <span id="crew-total-km" class="text-lime-400 font-mono text-sm">0.0 km</span></span>
+            <span id="crew-milestone" class="text-slate-400">목표: 서울 → 부산 (400km)</span>
+          </div>
+          <div class="w-full h-2.5 rounded-full bg-slate-800 overflow-hidden">
+            <div id="crew-km-bar" class="h-full rounded-full bg-gradient-to-r from-lime-400 to-emerald-400 transition-all duration-300" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <div id="rank-list" class="space-y-3"></div>
+      </div>
     </section>
   </div>
 
@@ -929,6 +1083,7 @@
       document.getElementById('view-home').classList.toggle('hidden', viewName !== 'home');
       document.getElementById('view-calc').classList.toggle('hidden', viewName !== 'calc');
       document.getElementById('view-races').classList.toggle('hidden', viewName !== 'races');
+      document.getElementById('view-attendance').classList.toggle('hidden', viewName !== 'attendance');
       document.getElementById('view-members').classList.toggle('hidden', viewName !== 'members');
 
       const setActive = (id, active) => {
@@ -941,11 +1096,14 @@
       setActive('nav-calc-mobile', viewName === 'calc');
       setActive('nav-races-desktop', viewName === 'races');
       setActive('nav-races-mobile', viewName === 'races');
+      setActive('nav-attendance-desktop', viewName === 'attendance');
+      setActive('nav-attendance-mobile', viewName === 'attendance');
       setActive('nav-members-desktop', viewName === 'members');
       setActive('nav-members-mobile', viewName === 'members');
 
       if (viewName === 'calc') updatePace();
-      if (viewName === 'races') renderRaces();
+      if (viewName === 'races') { renderPledges(); renderRaces(); }
+      if (viewName === 'attendance') renderAttendance();
       if (viewName === 'members') renderMembers();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
@@ -1252,10 +1410,322 @@
       document.getElementById('target-speed-out').textContent = `평균 시속 ${(3600 / secPerKm).toFixed(1)} km/h`;
     }
 
+    // =========================================================================
+    // 1. 상암 월드컵공원 실시간 날씨 & 복장 추천 (Open-Meteo 무료 API)
+    // =========================================================================
+    async function loadSangamWeather() {
+      const url = 'https://api.open-meteo.com/v1/forecast?latitude=37.5683&longitude=126.8973&current=temperature_2m,apparent_temperature,precipitation,weather_code,wind_speed_10m&timezone=Asia%2FSeoul&forecast_days=1';
+      try {
+        const res = await fetch(url);
+        const data = await res.json();
+        const cur = data.current;
+        const temp = Math.round(cur.temperature_2m);
+        const feel = Math.round(cur.apparent_temperature);
+        const wind = (cur.wind_speed_10m / 3.6).toFixed(1);
+        const code = cur.weather_code;
+        const isRain = code >= 51 && code <= 99;
+        const isSnow = (code >= 71 && code <= 77) || code === 85 || code === 86;
+
+        let icon = '☀️', badge = '달리기 좋음', badgeCls = 'bg-lime-400/15 text-lime-300', outfit = [], tip = '';
+        if (isSnow) {
+          icon = '❄️'; badge = '눈·빙판 주의'; badgeCls = 'bg-sky-500/20 text-sky-300';
+          outfit = ['기모 타이즈', '방풍 자켓', '장갑 · 비니', '접지 좋은 러닝화'];
+          tip = '눈길·빙판 미끄럼 주의! 안전한 구간에서 천천히 조깅하거나 실내 보강을 권장해요.';
+        } else if (isRain) {
+          icon = '🌧️'; badge = '우천 주의'; badgeCls = 'bg-rose-500/20 text-rose-300';
+          outfit = ['방수 러닝 캡', '발수 바람막이', '배수 좋은 러닝화', '여벌 양말'];
+          tip = '노면이 미끄러우니 불광천 데크 구간은 주의하세요!';
+        } else if (temp <= 2) {
+          icon = '🥶'; badge = '방한 필수'; badgeCls = 'bg-sky-500/20 text-sky-300';
+          outfit = ['기모 타이즈', '기능성 이너 + 방풍 자켓', '러닝 장갑', '넥워머'];
+          tip = '기온이 매우 낮습니다. 출발 전 5분 이상 충분히 워밍업하세요!';
+        } else if (temp <= 10) {
+          icon = '🌤️'; badge = '달리기 좋음'; badgeCls = 'bg-lime-400/15 text-lime-300';
+          outfit = ['긴팔 기능성 티', '얇은 바람막이', '롱 타이즈', '얇은 장갑'];
+          tip = '처음 1km는 쌀쌀하지만 10분 뛰면 딱 쾌적한 러닝 온도입니다.';
+        } else if (temp <= 18) {
+          icon = '☀️'; badge = 'PB 각 최적'; badgeCls = 'bg-emerald-400/20 text-emerald-300';
+          outfit = ['반팔 기능성 티', '러닝 쇼츠', '가벼운 모자'];
+          tip = '기록 단축하기 가장 좋은 황금 날씨! 오늘 페이스 올려볼까요?';
+        } else if (temp <= 24) {
+          icon = '⛅'; badge = '쾌적함'; badgeCls = 'bg-lime-400/15 text-lime-300';
+          outfit = ['반팔 기능성 티', '숏팬츠', '물 챙기기'];
+          tip = '러닝 후 수분 보충을 충분히 해주세요.';
+        } else {
+          icon = '🔥'; badge = '수분 보충 필수'; badgeCls = 'bg-amber-500/20 text-amber-300';
+          outfit = ['싱글렛 / 통풍 반팔', '숏팬츠', '선글라스 & 모자', '물 / 전해질'];
+          tip = '평소보다 1km당 15~20초 천천히 뛰고, 수분을 꼭 챙기세요.';
+        }
+
+        document.getElementById('w-icon').textContent = icon;
+        document.getElementById('w-temp').textContent = `${temp}°C`;
+        document.getElementById('w-meta').textContent = `체감 ${feel}°C · 바람 ${wind}m/s`;
+        const b = document.getElementById('w-badge');
+        b.textContent = badge;
+        b.className = 'px-2 py-0.5 rounded-full text-xs font-bold ' + badgeCls;
+        document.getElementById('w-outfit').innerHTML = outfit.map(o =>
+          `<span class="px-2.5 py-1 rounded-lg bg-slate-950 border border-slate-700 text-xs text-slate-100 font-medium">${o}</span>`
+        ).join('');
+        document.getElementById('w-tip').textContent = tip;
+      } catch (e) {
+        document.getElementById('w-badge').textContent = '날씨 확인';
+        document.getElementById('w-meta').textContent = '상암 월드컵공원 기준';
+        document.getElementById('w-outfit').innerHTML = '<span class="px-2.5 py-1 rounded-lg bg-slate-950 border border-slate-700 text-xs text-slate-200">계절에 맞는 기능성 러닝복</span>';
+      }
+    }
+
+    // =========================================================================
+    // 2. 고하마 D-Day & 목표 기록 공약 보드
+    // =========================================================================
+    const PLEDGE_STORAGE_KEY = 'sangam_running_pledges_v1';
+    const DEFAULT_PLEDGES = [
+      { name: '신동혁', cat: '하프', target: '1:33:00', pledge: 'Sub-95 재도전! 부상 없이 완벽 완주', cheers: 3 },
+      { name: '이주호', cat: '하프', target: '1:37:00', pledge: 'PB 2분 단축 도전! 화요 정기런 개근', cheers: 2 },
+      { name: '김성훈', cat: '하프', target: '1:39:59', pledge: '2초의 한을 푼다! 무조건 다이아 입성 🔥', cheers: 5 },
+      { name: '김민호', cat: '하프', target: '1:40:00', pledge: '1시간 40분 벽 깨기 도전!', cheers: 2 },
+      { name: '최진우', cat: '하프', target: '1:48:00', pledge: '하프 무사 완주 & 1시간 50분 컷', cheers: 2 },
+      { name: '한중현', cat: '하프', target: '1:55:00', pledge: '하프 2시간 컷(골드 티어) 달성!', cheers: 2 },
+      { name: '전승규', cat: '10K', target: '55:00', pledge: '59:59 탈출! 55분대 골드 진입 도전', cheers: 4 }
+    ];
+
+    let pledges = (() => {
+      try { const raw = localStorage.getItem(PLEDGE_STORAGE_KEY); if (raw) return JSON.parse(raw); } catch (e) {}
+      return JSON.parse(JSON.stringify(DEFAULT_PLEDGES));
+    })();
+
+    function savePledges() {
+      try { localStorage.setItem(PLEDGE_STORAGE_KEY, JSON.stringify(pledges)); } catch (e) {}
+    }
+
+    function updateDDay() {
+      const targetDate = new Date('2027-03-28T00:00:00+09:00');
+      const now = new Date();
+      const diff = Math.max(0, Math.ceil((targetDate - now) / (1000 * 60 * 60 * 24)));
+      document.getElementById('dday-num').textContent = diff === 0 ? 'D-DAY!' : `D-${diff}`;
+    }
+
+    function renderPledges() {
+      updateDDay();
+      document.getElementById('pledge-grid').innerHTML = pledges.map((p, idx) => `
+        <div class="rounded-xl bg-slate-950 border border-slate-800 p-3.5 flex items-start justify-between gap-3 hover:border-slate-700 transition">
+          <div class="min-w-0">
+            <div class="flex flex-wrap items-center gap-1.5 mb-1">
+              <span class="font-bold text-white text-sm">${p.name}</span>
+              <span class="px-2 py-0.5 rounded text-xs font-bold ${p.cat === '10K' ? 'bg-lime-400/15 text-lime-300' : 'bg-sky-400/15 text-sky-300'}">${p.cat}</span>
+              <span class="text-xs font-mono font-bold text-lime-300">목표 ${p.target}</span>
+            </div>
+            <p class="text-xs text-slate-300 leading-relaxed">${p.pledge}</p>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button type="button" onclick="editPledge(${idx})" title="공약 수정"
+              class="px-2 py-1.5 rounded-lg bg-slate-900 border border-slate-800 hover:border-slate-600 text-xs text-slate-400 hover:text-white cursor-pointer">✏️</button>
+            <button type="button" onclick="cheerPledge(${idx})"
+              class="px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-800 hover:border-lime-400/60 text-xs text-slate-200 font-mono cursor-pointer transition">👏 ${p.cheers}</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function cheerPledge(idx) {
+      pledges[idx].cheers += 1;
+      savePledges();
+      renderPledges();
+    }
+
+    function editPledge(idx) {
+      const p = pledges[idx];
+      const newTarget = prompt(`${p.name}님의 목표 기록을 입력하세요 (예: 1:38:00)`, p.target);
+      if (newTarget === null) return;
+      const newPledge = prompt(`${p.name}님의 목표 공약을 입력하세요`, p.pledge);
+      if (newPledge === null) return;
+      p.target = newTarget.trim() || p.target;
+      p.pledge = newPledge.trim() || p.pledge;
+      savePledges();
+      renderPledges();
+    }
+
+    // =========================================================================
+    // 3. 출석 체크 · 회사 지원금 (1인 5만원, 중복 X) · 월간 랭킹
+    // =========================================================================
+    const ATT_STORAGE_KEY = 'sangam_running_attendance_v1';
+    const SUBSIDY_PER_PERSON = 50000;
+    let rankMode = 'dist';
+
+    let attState = (() => {
+      try { const raw = localStorage.getItem(ATT_STORAGE_KEY); if (raw) return JSON.parse(raw); } catch (e) {}
+      return {
+        cap: 10,
+        records: {
+          '이주호': { weeks: [true, true, true, false], km: 52.0 },
+          '신동혁': { weeks: [true, true, false, false], km: 64.5 },
+          '김성훈': { weeks: [true, false, true, false], km: 48.0 },
+          '김민호': { weeks: [true, false, false, false], km: 35.0 },
+          '최진우': { weeks: [true, true, false, false], km: 32.0 },
+          '한중현': { weeks: [false, false, false, false], km: 20.0 },
+          '전승규': { weeks: [true, false, false, false], km: 18.5 }
+        }
+      };
+    })();
+
+    function saveAttState() {
+      try { localStorage.setItem(ATT_STORAGE_KEY, JSON.stringify(attState)); } catch (e) {}
+    }
+
+    function ensureAttRecord(name) {
+      if (!attState.records[name]) {
+        attState.records[name] = { weeks: [false, false, false, false], km: 0 };
+      }
+      return attState.records[name];
+    }
+
+    function updateSubsidyCap() {
+      const val = parseInt(document.getElementById('sub-total-cap').value, 10);
+      attState.cap = isNaN(val) || val < 1 ? 10 : val;
+      saveAttState();
+      renderAttendance();
+    }
+
+    function toggleAttendWeek(name, wIdx) {
+      const rec = ensureAttRecord(name);
+      rec.weeks[wIdx] = !rec.weeks[wIdx];
+      saveAttState();
+      renderAttendance();
+    }
+
+    function updateMemberKm(name, val) {
+      const rec = ensureAttRecord(name);
+      rec.km = Math.max(0, parseFloat(val) || 0);
+      saveAttState();
+      renderRanking();
+    }
+
+    function resetAttendance() {
+      if (!confirm('이번 달 출석 체크와 월간 거리를 모두 0으로 초기화할까요?')) return;
+      Object.keys(attState.records).forEach(k => {
+        attState.records[k] = { weeks: [false, false, false, false], km: 0 };
+      });
+      saveAttState();
+      renderAttendance();
+    }
+
+    function setRankMode(mode) {
+      rankMode = mode;
+      renderRanking();
+    }
+
+    function renderAttendance() {
+      document.getElementById('sub-total-cap').value = attState.cap;
+      const cap = attState.cap;
+      const maxSubsidy = cap * SUBSIDY_PER_PERSON;
+
+      let attendedUnique = 0;
+      const missingNames = [];
+
+      document.getElementById('attendance-table-body').innerHTML = members.map(m => {
+        const rec = ensureAttRecord(m.name);
+        const count = rec.weeks.filter(Boolean).length;
+        const qualified = count >= 1;
+        if (qualified) attendedUnique += 1;
+        else missingNames.push(m.name);
+
+        return `
+          <tr class="hover:bg-slate-800/30 transition">
+            <td class="py-3 px-4 font-bold text-white whitespace-nowrap">${m.name}</td>
+            ${[0, 1, 2, 3].map(w => `
+              <td class="py-3 px-3 text-center">
+                <button type="button" onclick="toggleAttendWeek('${m.name}', ${w})"
+                  class="w-7 h-7 rounded-lg border text-xs font-bold cursor-pointer transition ${rec.weeks[w]
+                    ? 'bg-lime-400 border-lime-400 text-slate-950'
+                    : 'bg-slate-950 border-slate-700 text-slate-600 hover:border-slate-500'}">
+                  ${rec.weeks[w] ? '✓' : ''}
+                </button>
+              </td>
+            `).join('')}
+            <td class="py-3 px-3 whitespace-nowrap">
+              ${qualified
+                ? '<span class="px-2.5 py-1 rounded-full bg-lime-400/15 text-lime-300 font-bold">5만원 확보 ✓</span>'
+                : '<span class="px-2.5 py-1 rounded-full bg-slate-800 text-slate-400">미참여 (0원)</span>'}
+            </td>
+            <td class="py-3 px-4 text-right whitespace-nowrap">
+              <input type="number" step="0.5" min="0" value="${rec.km}" onchange="updateMemberKm('${m.name}', this.value)"
+                class="w-20 rounded-lg bg-slate-950 border border-slate-700 px-2 py-1 text-right text-white font-mono" />
+              <span class="text-slate-500 ml-1">km</span>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      const effectiveCount = Math.min(attendedUnique, cap);
+      const earned = effectiveCount * SUBSIDY_PER_PERSON;
+      const pct = Math.min(100, Math.round((earned / maxSubsidy) * 100));
+
+      document.getElementById('sub-earned').textContent = `${earned.toLocaleString()}원`;
+      document.getElementById('sub-max').textContent = `/ 최대 ${maxSubsidy.toLocaleString()}원`;
+      document.getElementById('sub-bar').style.width = `${pct}%`;
+      document.getElementById('sub-summary').innerHTML =
+        `현재 <strong class="text-lime-400">${effectiveCount}명 / ${cap}명</strong> 1회 이상 출석 완료 (${pct}%)`;
+      document.getElementById('sub-missing').textContent =
+        missingNames.length > 0 ? `1회만 나오면 +5만원: ${missingNames.join(', ')}` : '🎉 등록 회원 전원 1회 이상 출석 완료!';
+
+      renderRanking();
+    }
+
+    function renderRanking() {
+      const isDist = rankMode === 'dist';
+      document.getElementById('rmode-dist').className = isDist
+        ? 'px-3.5 py-1 rounded-full font-bold cursor-pointer transition bg-lime-400 text-slate-950'
+        : 'px-3.5 py-1 rounded-full font-semibold cursor-pointer transition text-slate-400 hover:text-white';
+      document.getElementById('rmode-attend').className = !isDist
+        ? 'px-3.5 py-1 rounded-full font-bold cursor-pointer transition bg-lime-400 text-slate-950'
+        : 'px-3.5 py-1 rounded-full font-semibold cursor-pointer transition text-slate-400 hover:text-white';
+
+      const rows = members.map(m => {
+        const rec = ensureAttRecord(m.name);
+        return { name: m.name, km: rec.km || 0, attend: rec.weeks.filter(Boolean).length };
+      });
+
+      const totalKm = rows.reduce((acc, r) => acc + r.km, 0);
+      const goalKm = 400;
+      const kmPct = Math.min(100, Math.round((totalKm / goalKm) * 100));
+      document.getElementById('crew-total-km').textContent = `${totalKm.toFixed(1)} km`;
+      document.getElementById('crew-km-bar').style.width = `${kmPct}%`;
+      document.getElementById('crew-milestone').innerHTML = totalKm >= goalKm
+        ? '목표: 서울 → 부산 (400km) <strong class="text-lime-300">달성 완료! 🎉</strong>'
+        : `목표: 서울 → 부산 (400km · ${kmPct}% 달성)`;
+
+      const sorted = [...rows].sort((a, b) => isDist ? b.km - a.km : b.attend - a.attend);
+      const maxVal = Math.max(1, isDist ? Math.max(...sorted.map(x => x.km)) : 4);
+      const medals = ['🥇', '🥈', '🥉'];
+
+      document.getElementById('rank-list').innerHTML = sorted.map((r, i) => {
+        const val = isDist ? r.km : r.attend;
+        const pct = Math.round((val / maxVal) * 100);
+        const label = isDist ? `${r.km.toFixed(1)} km` : `${r.attend} / 4회 출석`;
+        return `
+          <div class="space-y-1">
+            <div class="flex items-center justify-between text-xs">
+              <div class="flex items-center gap-2">
+                <span class="w-5 text-center font-bold text-slate-400">${medals[i] || (i + 1)}</span>
+                <span class="font-bold text-white">${r.name}</span>
+                ${i === 0 && val > 0 ? `<span class="px-2 py-0.5 rounded-full bg-amber-400/15 text-amber-300 text-xs font-semibold">${isDist ? '이달의 거리왕' : '출석왕'}</span>` : ''}
+              </div>
+              <span class="font-mono font-bold ${i === 0 && val > 0 ? 'text-lime-400' : 'text-slate-300'}">${label}</span>
+            </div>
+            <div class="w-full h-2 rounded-full bg-slate-950 overflow-hidden">
+              <div class="h-full rounded-full ${i === 0 ? 'bg-lime-400' : i === 1 ? 'bg-sky-400' : 'bg-slate-600'}" style="width: ${pct}%"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
     selectCourse('green');
     setCalcMode('pace');
     setTierMode('best');
+    loadSangamWeather();
+    renderPledges();
     renderRaces();
+    renderAttendance();
     renderMembers();
     updateTargetPace();
     if (SHEET_API_URL) fetchMembersFromSheet();
