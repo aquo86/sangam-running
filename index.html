@@ -388,8 +388,20 @@
             class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white" />
         </div>
         <div>
-          <label class="block text-slate-400 mb-1">메모 / 참가 회원 (선택)</label>
-          <input id="r-memo" type="text" placeholder="예: 단체 접수 예정 / 이주호, 신동혁 참가"
+          <label class="block text-slate-400 mb-1">10K 참가자 (쉼표로 구분 또는 아래 이름 클릭)</label>
+          <input id="r-p10k" type="text" placeholder="예: 전승규"
+            class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white" />
+          <div id="r-chips-10k" class="flex flex-wrap gap-1.5 mt-1.5"></div>
+        </div>
+        <div>
+          <label class="block text-slate-400 mb-1">하프 참가자 (쉼표로 구분 또는 아래 이름 클릭)</label>
+          <input id="r-phalf" type="text" placeholder="예: 김성훈, 이주호, 신동혁"
+            class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white" />
+          <div id="r-chips-half" class="flex flex-wrap gap-1.5 mt-1.5"></div>
+        </div>
+        <div>
+          <label class="block text-slate-400 mb-1">메모 (선택)</label>
+          <input id="r-memo" type="text" placeholder="예: 1/14(수) 14:00 러너블 앱 접수"
             class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white" />
         </div>
       </div>
@@ -599,10 +611,51 @@
       },
 
       races: [
-        { date: '2027.03.21 (일)', name: '2027 서울마라톤 (동아마라톤)', dist: '10K · 풀코스', status: '접수 예정', statusCls: 'bg-lime-400/15 text-lime-300' },
-        { date: '2027.04.18 (일)', name: '상암 월드컵공원 벚꽃런', dist: '5K · 10K', status: '단체 참가 추천', statusCls: 'bg-sky-400/15 text-sky-300' },
-        { date: '2027.05.16 (일)', name: '서울 하프마라톤', dist: '10K · 하프', status: '접수 예정', statusCls: 'bg-slate-800 text-slate-300' },
-        { date: '2027.11.07 (일)', name: 'JTBC 서울마라톤', dist: '10K · 풀코스', status: '하반기 목표', statusCls: 'bg-amber-400/15 text-amber-300' }
+        {
+          date: '2027.03.21 (일)',
+          name: '2027 서울마라톤 (동아마라톤)',
+          dist: '10K · 풀코스',
+          status: '접수 예정',
+          p10k: [],
+          pHalf: [],
+          memo: ''
+        },
+        {
+          date: '2027.03.28 (일)',
+          name: '2027 고양특례시 하프마라톤',
+          dist: '5K · 10K · 하프',
+          status: '단체 참가 추천',
+          p10k: ['전승규'],
+          pHalf: ['김성훈', '이주호', '신동혁', '김민호', '최진우', '한중현'],
+          memo: '고양종합운동장 · 1/14(수) 14:00 러너블 접수'
+        },
+        {
+          date: '2027.04.18 (일)',
+          name: '상암 월드컵공원 벚꽃런',
+          dist: '5K · 10K',
+          status: '접수 예정',
+          p10k: [],
+          pHalf: [],
+          memo: ''
+        },
+        {
+          date: '2027.05.16 (일)',
+          name: '서울 하프마라톤',
+          dist: '10K · 하프',
+          status: '접수 예정',
+          p10k: [],
+          pHalf: [],
+          memo: ''
+        },
+        {
+          date: '2027.11.07 (일)',
+          name: 'JTBC 서울마라톤',
+          dist: '10K · 풀코스',
+          status: '하반기 목표',
+          p10k: [],
+          pHalf: [],
+          memo: ''
+        }
       ],
 
       faqs: [
@@ -679,7 +732,7 @@
       '접수 마감': 'bg-slate-800 text-slate-400'
     };
 
-    const RACE_STORAGE_KEY = 'sangam_running_races_v1';
+    const RACE_STORAGE_KEY = 'sangam_running_races_v2';
     let races = loadRaces();
     let editingRaceIndex = -1;
 
@@ -695,42 +748,99 @@
       try { localStorage.setItem(RACE_STORAGE_KEY, JSON.stringify(races)); } catch (e) {}
     }
 
+    function parseNameList(str) {
+      if (!str) return [];
+      return str.split(/[,\s]+/).map(s => s.trim()).filter(Boolean);
+    }
+
+    function toggleRaceMember(inputId, name) {
+      const input = document.getElementById(inputId);
+      const list = parseNameList(input.value);
+      const idx = list.indexOf(name);
+      if (idx >= 0) list.splice(idx, 1);
+      else list.push(name);
+      input.value = list.join(', ');
+      renderRaceMemberChips();
+    }
+
+    function renderRaceMemberChips() {
+      const list10 = parseNameList(document.getElementById('r-p10k').value);
+      const listHalf = parseNameList(document.getElementById('r-phalf').value);
+      const makeChips = (inputId, selected) => members.map(m => {
+        const active = selected.includes(m.name);
+        return `<button type="button" onclick="toggleRaceMember('${inputId}', '${m.name}')"
+          class="px-2 py-0.5 rounded-full text-xs cursor-pointer transition ${active
+            ? 'bg-lime-400 text-slate-950 font-bold'
+            : 'bg-slate-950 border border-slate-700 text-slate-300 hover:border-lime-400/60'}">${m.name}</button>`;
+      }).join('');
+      document.getElementById('r-chips-10k').innerHTML = makeChips('r-p10k', list10);
+      document.getElementById('r-chips-half').innerHTML = makeChips('r-phalf', listHalf);
+    }
+
     function renderRaces() {
       const container = document.getElementById('races-list');
       if (!races.length) {
         container.innerHTML = '<div class="p-8 text-center text-xs text-slate-500">등록된 대회일정이 없습니다. 우측 상단 [+ 대회 추가]를 눌러 추가해 주세요.</div>';
         return;
       }
-      container.innerHTML = races.map((r, idx) => `
-        <div class="px-5 py-4 flex flex-wrap items-center justify-between gap-3 text-xs hover:bg-slate-800/40 transition">
-          <div class="space-y-1 min-w-0 flex-1">
-            <div class="flex flex-wrap items-center gap-2.5">
-              <span class="font-mono text-slate-400 shrink-0">${r.date}</span>
-              <span class="font-bold text-white text-sm">${r.name}</span>
+      container.innerHTML = races.map((r, idx) => {
+        const p10k = Array.isArray(r.p10k) ? r.p10k : [];
+        const pHalf = Array.isArray(r.pHalf) ? r.pHalf : [];
+        const hasParticipants = p10k.length > 0 || pHalf.length > 0;
+        return `
+        <div class="px-5 py-4 grid grid-cols-1 md:grid-cols-12 gap-3 items-center text-xs hover:bg-slate-800/40 transition">
+          <!-- Left: Date & Race Info -->
+          <div class="md:col-span-5 space-y-1 min-w-0">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="font-mono text-slate-400">${r.date}</span>
+              <span class="text-slate-500">·</span>
               <span class="text-slate-400">${r.dist}</span>
             </div>
-            ${r.memo ? `<div class="text-slate-400">💬 ${r.memo}</div>` : ''}
+            <div class="font-bold text-white text-sm">${r.name}</div>
+            ${r.memo ? `<div class="text-slate-400">${r.memo}</div>` : ''}
           </div>
-          <div class="flex items-center gap-2 shrink-0">
+
+          <!-- Center: 2-line Participants (10K / Half) -->
+          <div class="md:col-span-5 space-y-1.5 min-w-0">
+            ${hasParticipants ? `
+              ${p10k.length ? `
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <span class="px-2 py-0.5 rounded bg-lime-400/15 text-lime-300 font-bold shrink-0">10K</span>
+                  ${p10k.map(n => `<span class="px-2 py-0.5 rounded-md bg-slate-950 border border-slate-700 text-slate-100 font-medium">${n}</span>`).join('')}
+                </div>` : ''}
+              ${pHalf.length ? `
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <span class="px-2 py-0.5 rounded bg-sky-400/15 text-sky-300 font-bold shrink-0">하프</span>
+                  ${pHalf.map(n => `<span class="px-2 py-0.5 rounded-md bg-slate-950 border border-slate-700 text-slate-100 font-medium">${n}</span>`).join('')}
+                </div>` : ''}
+            ` : '<span class="text-slate-600">참가 예정자 미정</span>'}
+          </div>
+
+          <!-- Right: Status & Edit -->
+          <div class="md:col-span-2 flex items-center md:justify-end gap-2 shrink-0">
             <span class="px-2.5 py-1 rounded-full font-semibold ${RACE_STATUS_CLS[r.status] || 'bg-slate-800 text-slate-300'}">${r.status}</span>
             <button type="button" onclick="openRaceModal(${idx})"
               class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold cursor-pointer">수정</button>
           </div>
         </div>
-      `).join('');
+      `;
+      }).join('');
     }
 
     function openRaceModal(idx) {
       editingRaceIndex = idx;
       const isNew = idx === -1;
-      const r = isNew ? { date: '', name: '', dist: '', status: '접수 예정', memo: '' } : races[idx];
+      const r = isNew ? { date: '', name: '', dist: '', status: '접수 예정', p10k: [], pHalf: [], memo: '' } : races[idx];
       document.getElementById('race-modal-title').textContent = isNew ? '새 대회 추가' : '대회일정 수정';
       document.getElementById('r-date').value = r.date || '';
       document.getElementById('r-name').value = r.name || '';
       document.getElementById('r-dist').value = r.dist || '';
       document.getElementById('r-status').value = r.status || '접수 예정';
+      document.getElementById('r-p10k').value = (r.p10k || []).join(', ');
+      document.getElementById('r-phalf').value = (r.pHalf || []).join(', ');
       document.getElementById('r-memo').value = r.memo || '';
       document.getElementById('btn-delete-race').classList.toggle('hidden', isNew);
+      renderRaceMemberChips();
       document.getElementById('race-modal').classList.remove('hidden');
     }
 
@@ -746,6 +856,8 @@
         name,
         dist: document.getElementById('r-dist').value.trim() || '-',
         status: document.getElementById('r-status').value,
+        p10k: parseNameList(document.getElementById('r-p10k').value),
+        pHalf: parseNameList(document.getElementById('r-phalf').value),
         memo: document.getElementById('r-memo').value.trim()
       };
       if (editingRaceIndex === -1) races.push(entry);
