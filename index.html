@@ -70,15 +70,15 @@
       </h1>
 
       <p class="text-sm text-slate-300 max-w-xl mb-7 leading-relaxed">
-        월드컵공원, 불광천, 난지한강공원을 무대로 즐겁고 건강하게 달립니다.
-        초보 러너부터 마라톤 준비생까지, 전문 강사님과 함께 나에게 맞는 페이스로 달려요.
+        월드컵공원, 평화의공원, 불광천, 한강을 무대로 즐겁고 건강하게 달립니다.
+        초보 러너부터 마라톤 준비생까지, 김선옥 코치님과 함께 나에게 맞는 페이스로 달려요.
       </p>
 
       <!-- Quick Stats Strip -->
       <div class="grid grid-cols-3 gap-3 max-w-md">
         <div class="rounded-xl bg-slate-900/80 border border-slate-800 p-3">
-          <div class="text-lg font-extrabold text-lime-400">주 2회</div>
-          <div class="text-xs text-slate-400">정기런 · 강습</div>
+          <div class="text-lg font-extrabold text-lime-400">주 1회</div>
+          <div class="text-xs text-slate-400">화 18~20시 정기런</div>
         </div>
         <div class="rounded-xl bg-slate-900/80 border border-slate-800 p-3">
           <div class="text-lg font-extrabold text-white">4 코스</div>
@@ -86,7 +86,7 @@
         </div>
         <div class="rounded-xl bg-slate-900/80 border border-slate-800 p-3">
           <div class="text-lg font-extrabold text-white">입문 OK</div>
-          <div class="text-xs text-slate-400">강사 코칭</div>
+          <div class="text-xs text-slate-400">국가대표 코칭</div>
         </div>
       </div>
     </div>
@@ -104,13 +104,13 @@
       <div id="programs-grid" class="grid grid-cols-1 sm:grid-cols-3 gap-3"></div>
     </section>
 
-    <!-- 2. 강사 소개 (깔끔하고 심플하게) -->
+    <!-- 2. 강사 소개 (김선옥 코치님 단독 스포트라이트) -->
     <section id="instructors" class="scroll-mt-20">
       <div class="mb-4">
-        <div class="text-xs font-bold uppercase tracking-wider text-lime-400">INSTRUCTORS</div>
+        <div class="text-xs font-bold uppercase tracking-wider text-lime-400">HEAD COACH</div>
         <h2 class="text-xl font-bold text-white">강사 소개</h2>
       </div>
-      <div id="instructors-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
+      <div id="instructors-grid"></div>
     </section>
 
     <!-- 3. 상암 시그니처 코스 맵 -->
@@ -430,47 +430,42 @@
     // 여기 내용만 수정하면 페이지 전체가 바로 바뀝니다
     // =========================================================================
     const SITE_DATA = {
-      nextRunText: '다음 정기런 · 매주 수요일 퇴근 후 19:00 · 평화의공원',
+      nextRunText: '정기런 · 매주 화요일 18:00~20:00 · 월드컵공원 / 평화의공원',
 
       programs: [
         {
-          badge: '수 19:00',
+          badge: '화 18:00~20:00',
           badgeCls: 'bg-lime-400/15 text-lime-300',
-          title: '수요 퇴근 정기런',
-          desc: '월드컵경기장역 평화의광장 집결. 페이스별 그룹으로 가볍게 달립니다.'
+          title: '화요 퇴근 정기런',
+          desc: '매주 화요일 월드컵공원/평화의공원 집결. 페이스별 그룹으로 함께 달립니다.'
         },
         {
-          badge: '월 2회 강습',
+          badge: '전문 코칭',
           badgeCls: 'bg-sky-400/15 text-sky-300',
           title: '자세 교정 & 드릴',
-          desc: '강사님과 함께 워밍업, 착지·호흡법, 부상 예방 스트레칭을 배웁니다.'
+          desc: '김선옥 코치님과 함께 워밍업, 착지·호흡법, 부상 예방 스트레칭을 배웁니다.'
         },
         {
-          badge: '주말 수시',
+          badge: '평일 수시',
           badgeCls: 'bg-amber-400/15 text-amber-300',
-          title: '주말 자유 벙런',
-          desc: '하늘공원 일출런, 한강 장거리(LSD) 등 사내 메신저에서 자유롭게 개설.'
+          title: '평일 자유 벙런',
+          desc: '월드컵공원, 평화의공원, 불광천, 한강 등 사내 메신저에서 평일 자유롭게 개설.'
         }
       ],
 
-      instructors: [
-        {
-          badge: '대표 코치',
-          initials: 'Coach A',
-          name: '김상암 강사님',
-          career: '풀코스 Sub-3 (2:54) · 생활스포츠지도사 2급',
-          specialty: '입문 자세 교정 · 부상 예방 · 마라톤 대비',
-          quote: '"기록보다 중요한 건 내일도 다시 뛰고 싶게 만드는 즐거운 러닝입니다."'
-        },
-        {
-          badge: '드릴 · 페이스 코치',
-          initials: 'Coach B',
-          name: '이월드 강사님',
-          career: '육상 중장거리 출신 · 공식 대회 페이서',
-          specialty: '러닝 드릴 · 호흡법 · 페이스 리딩',
-          quote: '"올바른 워밍업과 호흡만 익혀도 5km가 훨씬 가벼워집니다."'
-        }
-      ],
+      coach: {
+        badge: '전임 러닝 코치',
+        name: '김선옥 코치',
+        subtitle: '전 육상 단거리 · 봅슬레이 국가대표 | 한국체육대학교 · 스포츠 심리 전공',
+        quote: '"엘리트 육상의 스피드 노하우와 스포츠 심리·재활 경험을 바탕으로, 부상 없이 즐겁게 달리고 스스로의 한계를 넘는 러닝을 함께합니다."',
+        highlights: [
+          { label: '국가대표 경력', value: '전 육상 단거리 국가대표 (전국체전 금메달 18개)' },
+          { label: '올림픽 출전', value: '2014 소치 동계올림픽 여자 봅슬레이 국가대표 (한국 여자 최초 출전 파일럿)' },
+          { label: '현재 활동', value: '러니스트 마라톤 클럽 감독 · 위밋업스포츠 러닝 코치 · 서울 러너지원공간 코치' },
+          { label: '전문 분야', value: '한국체대 스포츠 심리 전공 · 체육고 재활 트레이너 경력 기반 부상 예방 & 자세 교정' }
+        ],
+        tags: ['주법·자세 교정', '스피드 & 드릴', '부상 예방 재활', '대회 PB 경신']
+      },
 
       courses: {
         green: {
@@ -552,24 +547,41 @@
       </div>
     `).join('');
 
-    document.getElementById('instructors-grid').innerHTML = SITE_DATA.instructors.map(inst => `
-      <div class="rounded-2xl bg-slate-900 border border-slate-800 p-5 hover:border-lime-400/50 transition">
-        <div class="flex items-center gap-3.5 mb-3">
-          <div class="w-12 h-12 rounded-xl bg-lime-400/15 border border-lime-400/30 flex items-center justify-center shrink-0">
-            <span class="text-xs font-extrabold text-lime-300">${inst.initials}</span>
+    const coach = SITE_DATA.coach;
+    document.getElementById('instructors-grid').innerHTML = `
+      <div class="rounded-2xl bg-slate-900 border border-slate-800 p-6 sm:p-7 hover:border-lime-400/50 transition">
+        <div class="flex flex-wrap items-center gap-4 mb-5">
+          <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-lime-400/25 to-sky-400/20 border border-lime-400/40 flex flex-col items-center justify-center shrink-0">
+            <span class="text-base font-extrabold text-lime-300 leading-none">김선옥</span>
+            <span class="text-[10px] font-bold text-slate-300 mt-1">COACH</span>
           </div>
-          <div class="min-w-0">
-            <div class="flex items-center gap-2">
-              <h3 class="text-base font-bold text-white">${inst.name}</h3>
-              <span class="px-2 py-0.5 rounded-full bg-slate-800 text-lime-300 text-xs font-semibold">${inst.badge}</span>
+          <div class="min-w-0 flex-1">
+            <div class="flex flex-wrap items-center gap-2 mb-1">
+              <h3 class="text-xl font-extrabold text-white">${coach.name}</h3>
+              <span class="px-2.5 py-0.5 rounded-full bg-lime-400/15 border border-lime-400/30 text-lime-300 text-xs font-bold">${coach.badge}</span>
             </div>
-            <div class="text-xs text-slate-400 mt-0.5">${inst.career}</div>
+            <div class="text-xs text-slate-400">${coach.subtitle}</div>
           </div>
         </div>
-        <p class="text-xs text-slate-200 leading-relaxed mb-2.5">${inst.quote}</p>
-        <div class="text-xs text-slate-400">담당: <span class="text-slate-300">${inst.specialty}</span></div>
+
+        <blockquote class="rounded-xl bg-slate-950 border border-slate-800 px-4 py-3.5 text-xs sm:text-sm text-slate-200 leading-relaxed mb-5">
+          ${coach.quote}
+        </blockquote>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-5">
+          ${coach.highlights.map(h => `
+            <div class="rounded-xl bg-slate-950/70 border border-slate-800/80 p-3.5 text-xs">
+              <div class="text-lime-400 font-bold mb-1">${h.label}</div>
+              <div class="text-slate-200 leading-relaxed">${h.value}</div>
+            </div>
+          `).join('')}
+        </div>
+
+        <div class="flex flex-wrap gap-1.5">
+          ${coach.tags.map(t => `<span class="px-2.5 py-1 rounded-full bg-slate-800 text-slate-200 text-xs font-medium">#${t}</span>`).join('')}
+        </div>
       </div>
-    `).join('');
+    `;
 
     document.getElementById('course-summary-grid').innerHTML = Object.entries(SITE_DATA.courses).map(([key, c]) => `
       <div onclick="selectCourse('${key}'); document.getElementById('course-map').scrollIntoView({behavior:'smooth'});"
