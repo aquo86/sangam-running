@@ -1,0 +1,977 @@
+<!DOCTYPE html>
+<html lang="ko" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>상암 러닝 | 사내 러닝 동호회</title>
+  <meta name="description" content="월드컵공원, 불광천, 난지한강공원을 함께 달리는 사내 러닝 동호회 상암 러닝입니다." />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+  <style>
+    body { font-family: "Pretendard", -apple-system, BlinkMacSystemFont, system-ui, Roboto, sans-serif; }
+    details summary::-webkit-details-marker { display: none; }
+    .hero-bg {
+      background:
+        radial-gradient(circle at 80% 20%, rgba(163, 230, 53, 0.18), transparent 50%),
+        linear-gradient(180deg, #0f172a 0%, #020617 100%);
+    }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 antialiased m-0 p-0 selection:bg-lime-400 selection:text-slate-950">
+
+  <!-- Sticky Glass Navbar -->
+  <header class="sticky top-0 z-40 bg-slate-950/90 backdrop-blur border-b border-slate-800">
+    <div class="max-w-4xl mx-auto px-5 py-3 flex items-center justify-between gap-4">
+      <a href="#top" onclick="showHome('top'); return false;" class="flex items-center gap-2">
+        <span class="w-2.5 h-2.5 rounded-full bg-lime-400 inline-block"></span>
+        <span class="font-extrabold tracking-tight text-sm text-white">SANGAM<span class="text-lime-400">RUN</span></span>
+      </a>
+
+      <nav class="hidden md:flex items-center gap-5 text-xs text-slate-300">
+        <a href="#programs" onclick="showHome('programs'); return false;" class="hover:text-lime-400 transition">프로그램</a>
+        <a href="#course-map" onclick="showHome('course-map'); return false;" class="hover:text-lime-400 transition">코스 맵</a>
+        <button type="button" id="nav-calc-desktop" onclick="showView('calc')" class="hover:text-lime-400 transition cursor-pointer">페이스 계산기</button>
+        <a href="#running-courses" onclick="showHome('running-courses'); return false;" class="hover:text-lime-400 transition">러닝코스</a>
+        <a href="#races" onclick="showHome('races'); return false;" class="hover:text-lime-400 transition">대회일정</a>
+        <a href="#faq" onclick="showHome('faq'); return false;" class="hover:text-lime-400 transition">FAQ</a>
+        <button type="button" id="nav-members-desktop" onclick="showView('members')" class="hover:text-lime-400 transition cursor-pointer">회원명단</button>
+      </nav>
+
+      <a href="#instructors" onclick="showHome('instructors'); return false;"
+        class="px-3.5 py-1.5 rounded-full bg-lime-400 text-slate-950 text-xs font-bold hover:bg-lime-300 transition shrink-0">
+        강사 소개
+      </a>
+    </div>
+    <nav class="md:hidden border-t border-slate-800/80 px-5 py-2 flex items-center gap-4 overflow-x-auto whitespace-nowrap text-xs text-slate-300">
+      <a href="#programs" onclick="showHome('programs'); return false;" class="hover:text-lime-400">프로그램</a>
+      <a href="#course-map" onclick="showHome('course-map'); return false;" class="hover:text-lime-400">코스 맵</a>
+      <button type="button" id="nav-calc-mobile" onclick="showView('calc')" class="hover:text-lime-400 cursor-pointer">페이스 계산기</button>
+      <a href="#running-courses" onclick="showHome('running-courses'); return false;" class="hover:text-lime-400">러닝코스</a>
+      <a href="#races" onclick="showHome('races'); return false;" class="hover:text-lime-400">대회일정</a>
+      <a href="#faq" onclick="showHome('faq'); return false;" class="hover:text-lime-400">FAQ</a>
+      <button type="button" id="nav-members-mobile" onclick="showView('members')" class="hover:text-lime-400 cursor-pointer">회원명단</button>
+    </nav>
+  </header>
+
+  <!-- HOME VIEW -->
+  <div id="view-home">
+
+  <!-- Bold Hero Section -->
+  <section id="top" class="hero-bg px-5 py-14 sm:py-16">
+    <div class="max-w-4xl mx-auto">
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-lime-400/15 border border-lime-400/30 text-lime-300 text-xs font-medium mb-4">
+        <span class="w-1.5 h-1.5 rounded-full bg-lime-400"></span>
+        <span id="hero-next-run"></span>
+      </div>
+
+      <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-white leading-tight mb-3">
+        상암의 바람을 가르는<br />
+        <span class="text-lime-400">우리만의 사내 러닝 동호회</span>
+      </h1>
+
+      <p class="text-sm text-slate-300 max-w-xl mb-7 leading-relaxed">
+        월드컵공원, 불광천, 난지한강공원을 무대로 즐겁고 건강하게 달립니다.
+        초보 러너부터 마라톤 준비생까지, 전문 강사님과 함께 나에게 맞는 페이스로 달려요.
+      </p>
+
+      <!-- Quick Stats Strip -->
+      <div class="grid grid-cols-3 gap-3 max-w-md">
+        <div class="rounded-xl bg-slate-900/80 border border-slate-800 p-3">
+          <div class="text-lg font-extrabold text-lime-400">주 2회</div>
+          <div class="text-xs text-slate-400">정기런 · 강습</div>
+        </div>
+        <div class="rounded-xl bg-slate-900/80 border border-slate-800 p-3">
+          <div class="text-lg font-extrabold text-white">4 코스</div>
+          <div class="text-xs text-slate-400">4km ~ 7km</div>
+        </div>
+        <div class="rounded-xl bg-slate-900/80 border border-slate-800 p-3">
+          <div class="text-lg font-extrabold text-white">입문 OK</div>
+          <div class="text-xs text-slate-400">강사 코칭</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Content -->
+  <main class="max-w-4xl mx-auto px-5 py-10 space-y-12">
+
+    <!-- 1. 정기런 & 벙런 안내 -->
+    <section id="programs" class="scroll-mt-20">
+      <div class="mb-4">
+        <div class="text-xs font-bold uppercase tracking-wider text-lime-400">PROGRAMS</div>
+        <h2 class="text-xl font-bold text-white">정기런 &amp; 강습 안내</h2>
+      </div>
+      <div id="programs-grid" class="grid grid-cols-1 sm:grid-cols-3 gap-3"></div>
+    </section>
+
+    <!-- 2. 강사 소개 (깔끔하고 심플하게) -->
+    <section id="instructors" class="scroll-mt-20">
+      <div class="mb-4">
+        <div class="text-xs font-bold uppercase tracking-wider text-lime-400">INSTRUCTORS</div>
+        <h2 class="text-xl font-bold text-white">강사 소개</h2>
+      </div>
+      <div id="instructors-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
+    </section>
+
+    <!-- 3. 상암 시그니처 코스 맵 -->
+    <section id="course-map" class="scroll-mt-24">
+      <div class="mb-4">
+        <div class="text-xs font-bold uppercase tracking-wider text-lime-400">COURSE MAP</div>
+        <h2 class="text-xl font-bold text-white">상암 시그니처 코스 맵</h2>
+      </div>
+
+      <!-- Course Tabs -->
+      <div class="flex flex-wrap gap-2 mb-4">
+        <button onclick="selectCourse('green')" id="ctab-green" class="px-3 py-1.5 rounded-full text-xs font-semibold cursor-pointer transition">그린 4K</button>
+        <button onclick="selectCourse('yellow')" id="ctab-yellow" class="px-3 py-1.5 rounded-full text-xs font-semibold cursor-pointer transition">옐로 5K</button>
+        <button onclick="selectCourse('blue')" id="ctab-blue" class="px-3 py-1.5 rounded-full text-xs font-semibold cursor-pointer transition">블루 7K</button>
+        <button onclick="selectCourse('red')" id="ctab-red" class="px-3 py-1.5 rounded-full text-xs font-semibold cursor-pointer transition">레드 업힐 6K</button>
+      </div>
+
+      <!-- Course Detail Card -->
+      <div class="rounded-2xl bg-slate-900 border border-slate-800 p-5 grid grid-cols-1 sm:grid-cols-2 gap-5 items-center">
+        <div>
+          <div id="course-badge" class="inline-block px-2.5 py-0.5 rounded-full text-xs font-bold mb-2"></div>
+          <h3 id="course-title" class="text-lg font-bold text-white mb-1"></h3>
+          <p id="course-desc" class="text-xs text-slate-300 leading-relaxed mb-4"></p>
+          <div class="grid grid-cols-3 gap-2 text-xs">
+            <div class="bg-slate-950 rounded-lg p-2.5 border border-slate-800">
+              <div class="text-slate-400">거리</div>
+              <div id="course-dist" class="font-bold text-white mt-0.5"></div>
+            </div>
+            <div class="bg-slate-950 rounded-lg p-2.5 border border-slate-800">
+              <div class="text-slate-400">권장 페이스</div>
+              <div id="course-pace" class="font-bold text-lime-400 mt-0.5"></div>
+            </div>
+            <div class="bg-slate-950 rounded-lg p-2.5 border border-slate-800">
+              <div class="text-slate-400">난이도</div>
+              <div id="course-level" class="font-bold text-white mt-0.5"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-slate-950 rounded-xl border border-slate-800 p-4 flex flex-col items-center justify-center">
+          <svg viewBox="0 0 240 120" class="w-full h-28" fill="none">
+            <path id="course-path" d="" stroke="#a3e635" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+            <circle id="course-start" cx="30" cy="90" r="5" fill="#ffffff" />
+            <circle id="course-end" cx="210" cy="40" r="5" fill="#a3e635" />
+          </svg>
+          <div id="course-route-label" class="text-xs text-slate-400 mt-1 text-center"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. 러닝코스 한눈에 보기 -->
+    <section id="running-courses" class="scroll-mt-24">
+      <div class="mb-4">
+        <div class="text-xs font-bold uppercase tracking-wider text-lime-400">RUNNING COURSES</div>
+        <h2 class="text-xl font-bold text-white">러닝코스 한눈에 보기</h2>
+      </div>
+      <div id="course-summary-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+    </section>
+
+    <!-- 6. 대회일정 -->
+    <section id="races" class="scroll-mt-24">
+      <div class="mb-4">
+        <div class="text-xs font-bold uppercase tracking-wider text-lime-400">RACE SCHEDULE</div>
+        <h2 class="text-xl font-bold text-white">주요 대회일정</h2>
+      </div>
+      <div id="races-list" class="rounded-2xl bg-slate-900 border border-slate-800 divide-y divide-slate-800 overflow-hidden"></div>
+    </section>
+
+    <!-- 7. 자주 묻는 질문 -->
+    <section id="faq" class="scroll-mt-24">
+      <div class="mb-3">
+        <div class="text-xs font-bold uppercase tracking-wider text-lime-400">FAQ</div>
+        <h2 class="text-xl font-bold text-white">자주 묻는 질문</h2>
+      </div>
+      <div id="faq-list" class="space-y-2 text-xs"></div>
+    </section>
+
+  </main>
+  </div>
+
+  <!-- PACE CALCULATOR VIEW (Dedicated Screen) -->
+  <div id="view-calc" class="hidden">
+    <section class="max-w-4xl mx-auto px-5 py-10 space-y-6">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <div class="text-xs font-bold uppercase tracking-wider text-lime-400">PACE CALCULATOR</div>
+          <h1 class="text-2xl sm:text-3xl font-extrabold text-white mt-1">상암 러닝 페이스 계산기</h1>
+          <p class="text-xs sm:text-sm text-slate-400 mt-1">1km 페이스로 거리별 완주 시간을 확인하거나, 목표 기록에 필요한 페이스를 계산해 보세요.</p>
+        </div>
+        <button type="button" onclick="showHome('top')"
+          class="px-3.5 py-2 rounded-full bg-slate-900 border border-slate-700 text-xs font-semibold text-slate-200 hover:border-lime-400/60 hover:text-lime-300 transition cursor-pointer">
+          ← 메인으로 돌아가기
+        </button>
+      </div>
+
+      <!-- Mode Switcher -->
+      <div class="inline-flex rounded-full bg-slate-900 border border-slate-800 p-1 text-xs">
+        <button type="button" id="cmode-pace" onclick="setCalcMode('pace')"
+          class="px-4 py-1.5 rounded-full font-bold cursor-pointer transition">페이스로 완주시간 계산</button>
+        <button type="button" id="cmode-target" onclick="setCalcMode('target')"
+          class="px-4 py-1.5 rounded-full font-semibold cursor-pointer transition">목표시간으로 페이스 계산</button>
+      </div>
+
+      <!-- Mode 1: Pace -> Finish Times -->
+      <div id="calc-panel-pace" class="space-y-5">
+        <div class="rounded-2xl bg-slate-900 border border-slate-800 p-6">
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <div class="text-xs text-slate-400">1km 당 페이스 설정</div>
+            <div class="flex items-center gap-2.5">
+              <span id="pace-label" class="text-2xl font-extrabold text-lime-400 font-mono">6'00"</span>
+              <span id="pace-speed" class="text-xs text-slate-400 font-mono">(10.0 km/h)</span>
+            </div>
+          </div>
+
+          <input id="pace-slider" type="range" min="210" max="510" step="5" value="360" oninput="updatePace()"
+            class="w-full accent-lime-400 cursor-pointer mb-4" />
+
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div class="flex flex-wrap gap-1.5">
+              <button type="button" onclick="setQuickPace(450)" class="px-2.5 py-1 rounded-full bg-slate-950 border border-slate-800 text-slate-300 hover:border-lime-400 cursor-pointer">7'30" 입문</button>
+              <button type="button" onclick="setQuickPace(390)" class="px-2.5 py-1 rounded-full bg-slate-950 border border-slate-800 text-slate-300 hover:border-lime-400 cursor-pointer">6'30" 편한런</button>
+              <button type="button" onclick="setQuickPace(360)" class="px-2.5 py-1 rounded-full bg-slate-950 border border-slate-800 text-slate-300 hover:border-lime-400 cursor-pointer">6'00" 베이직</button>
+              <button type="button" onclick="setQuickPace(315)" class="px-2.5 py-1 rounded-full bg-slate-950 border border-slate-800 text-slate-300 hover:border-lime-400 cursor-pointer">5'15" 중급</button>
+              <button type="button" onclick="setQuickPace(270)" class="px-2.5 py-1 rounded-full bg-slate-950 border border-slate-800 text-slate-300 hover:border-lime-400 cursor-pointer">4'30" 상급</button>
+            </div>
+            <span id="pace-group" class="px-3 py-1 rounded-full bg-lime-400/15 text-lime-300 font-semibold"></span>
+          </div>
+        </div>
+
+        <!-- 4 Distance Result Cards -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div class="rounded-2xl bg-slate-900 border border-slate-800 p-4">
+            <div class="text-xs text-slate-400 mb-1">5K 완주</div>
+            <div id="res-5k" class="text-lg font-extrabold text-white font-mono">30:00</div>
+          </div>
+          <div class="rounded-2xl bg-slate-900 border border-slate-800 p-4">
+            <div class="text-xs text-slate-400 mb-1">10K 완주</div>
+            <div id="res-10k" class="text-lg font-extrabold text-lime-400 font-mono">1:00:00</div>
+          </div>
+          <div class="rounded-2xl bg-slate-900 border border-slate-800 p-4">
+            <div class="text-xs text-slate-400 mb-1">하프 (21.1K)</div>
+            <div id="res-half" class="text-lg font-extrabold text-white font-mono">2:06:35</div>
+          </div>
+          <div class="rounded-2xl bg-slate-900 border border-slate-800 p-4">
+            <div class="text-xs text-slate-400 mb-1">풀코스 (42.2K)</div>
+            <div id="res-full" class="text-lg font-extrabold text-white font-mono">4:13:10</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Mode 2: Target Time -> Required Pace -->
+      <div id="calc-panel-target" class="hidden rounded-2xl bg-slate-900 border border-slate-800 p-6 space-y-5">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
+          <div>
+            <label class="block text-slate-400 mb-1.5">목표 거리</label>
+            <select id="target-dist" onchange="updateTargetPace()"
+              class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2.5 text-sm text-white">
+              <option value="5">5 km</option>
+              <option value="10" selected>10 km</option>
+              <option value="21.0975">하프 (21.0975 km)</option>
+              <option value="42.195">풀코스 (42.195 km)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-slate-400 mb-1.5">목표 시간 (시)</label>
+            <input id="target-hr" type="number" min="0" max="8" value="0" oninput="updateTargetPace()"
+              class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2.5 text-sm text-white font-mono" />
+          </div>
+          <div>
+            <label class="block text-slate-400 mb-1.5">목표 시간 (분)</label>
+            <input id="target-min" type="number" min="1" max="59" value="55" oninput="updateTargetPace()"
+              class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2.5 text-sm text-white font-mono" />
+          </div>
+        </div>
+
+        <div class="rounded-xl bg-slate-950 border border-slate-800 p-5 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <div class="text-xs text-slate-400">필요한 1km 평균 페이스</div>
+            <div id="target-pace-out" class="text-2xl font-extrabold text-lime-400 font-mono mt-1">5'30" / km</div>
+          </div>
+          <div id="target-speed-out" class="text-xs text-slate-300 font-mono">평균 시속 10.9 km/h</div>
+        </div>
+      </div>
+
+      <!-- Fun Tier Table (10K & Half) -->
+      <div class="rounded-2xl bg-slate-900 border border-slate-800 p-5 sm:p-6">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <div>
+            <div class="text-xs font-bold uppercase tracking-wider text-lime-400">FOR FUN · RUNNING TIER</div>
+            <h2 class="text-lg font-bold text-white mt-0.5">재미로 보는 10K · 하프 기록별 티어</h2>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <div class="inline-flex rounded-full bg-slate-950 border border-slate-800 p-0.5 text-xs">
+              <button type="button" id="tmode-best" onclick="setTierMode('best')" class="px-2.5 py-1 rounded-full font-bold cursor-pointer transition">통합</button>
+              <button type="button" id="tmode-10k" onclick="setTierMode('10k')" class="px-2.5 py-1 rounded-full font-semibold cursor-pointer transition">10K</button>
+              <button type="button" id="tmode-half" onclick="setTierMode('half')" class="px-2.5 py-1 rounded-full font-semibold cursor-pointer transition">하프</button>
+            </div>
+            <span id="my-tier-badge" class="px-3 py-1 rounded-full bg-lime-400/15 border border-lime-400/30 text-lime-300 text-xs font-bold"></span>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs border-collapse">
+            <thead>
+              <tr class="border-b border-slate-800 text-slate-400">
+                <th class="py-2.5 pr-3 font-semibold">티어</th>
+                <th class="py-2.5 px-3 font-semibold">10K 기록</th>
+                <th class="py-2.5 px-3 font-semibold">하프 (21.1K)</th>
+                <th class="py-2.5 pl-3 font-semibold">상암 러닝 회원 현황</th>
+              </tr>
+            </thead>
+            <tbody id="tier-table-body" class="divide-y divide-slate-800/80"></tbody>
+          </table>
+        </div>
+        <p class="text-xs text-slate-500 mt-3">* 위 슬라이더를 움직이면 내 현재 페이스 기준 티어(`◀ MY`)가 표시되며, 회원명단 기록 수정 시 티어표에도 즉시 반영됩니다.</p>
+      </div>
+    </section>
+  </div>
+
+  <!-- MEMBERS VIEW (Dedicated Screen) -->
+  <div id="view-members" class="hidden">
+    <section class="max-w-4xl mx-auto px-5 py-10 space-y-6">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <div class="text-xs font-bold uppercase tracking-wider text-lime-400">MEMBERS &amp; RECORDS</div>
+          <h1 class="text-2xl sm:text-3xl font-extrabold text-white mt-1">상암 러닝 회원명단</h1>
+          <p class="text-xs sm:text-sm text-slate-400 mt-1">보유 러닝화와 10K · 하프 개인 최고 기록(PB)을 정리하고 수정할 수 있습니다.</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="openMemberModal(-1)"
+            class="px-3.5 py-2 rounded-full bg-lime-400 text-slate-950 text-xs font-bold hover:bg-lime-300 transition cursor-pointer">
+            + 회원 추가
+          </button>
+          <button type="button" onclick="showHome('top')"
+            class="px-3.5 py-2 rounded-full bg-slate-900 border border-slate-700 text-xs font-semibold text-slate-200 hover:border-lime-400/60 hover:text-lime-300 transition cursor-pointer">
+            ← 메인
+          </button>
+        </div>
+      </div>
+
+      <div class="rounded-xl bg-slate-900/70 border border-slate-800 px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400">
+        <span id="sync-status">로컬 모드 (구글 시트 URL 연결 시 전 회원 실시간 공유)</span>
+        <div class="flex items-center gap-3">
+          <button type="button" id="btn-sync-refresh" onclick="fetchMembersFromSheet()" class="hidden text-lime-400 hover:text-lime-300 font-semibold cursor-pointer">↻ 새로고침</button>
+          <button type="button" id="btn-reset-local" onclick="resetMembers()" class="text-slate-400 hover:text-lime-300 underline cursor-pointer">초기 명단 복원</button>
+        </div>
+      </div>
+
+      <!-- Members Table -->
+      <div class="rounded-2xl bg-slate-900 border border-slate-800 overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs border-collapse">
+            <thead>
+              <tr class="border-b border-slate-800 bg-slate-950/60 text-slate-400">
+                <th class="py-3 px-4 font-semibold">이름</th>
+                <th class="py-3 px-4 font-semibold">티어</th>
+                <th class="py-3 px-4 font-semibold">10K PB</th>
+                <th class="py-3 px-4 font-semibold">하프 PB</th>
+                <th class="py-3 px-4 font-semibold">보유 러닝화</th>
+                <th class="py-3 px-4 font-semibold text-right">관리</th>
+              </tr>
+            </thead>
+            <tbody id="members-table-body" class="divide-y divide-slate-800/80"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Member Edit/Add Modal -->
+  <div id="member-modal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-md rounded-2xl bg-slate-900 border border-slate-700 p-6 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h3 id="modal-title" class="text-base font-bold text-white">회원 정보 수정</h3>
+        <button type="button" onclick="closeMemberModal()" class="text-slate-400 hover:text-white text-lg cursor-pointer">&times;</button>
+      </div>
+      <div class="space-y-3 text-xs">
+        <div>
+          <label class="block text-slate-400 mb-1">이름</label>
+          <input id="m-name" type="text" placeholder="예: 홍길동"
+            class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-slate-400 mb-1">10K 기록 (분:초)</label>
+            <input id="m-10k" type="text" placeholder="예: 48:30"
+              class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white font-mono" />
+          </div>
+          <div>
+            <label class="block text-slate-400 mb-1">하프 기록 (시:분:초)</label>
+            <input id="m-half" type="text" placeholder="예: 1:42:00"
+              class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white font-mono" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-slate-400 mb-1">보유 러닝화</label>
+          <input id="m-shoes" type="text" placeholder="예: 나이키 페가수스 41, 아식스 슈퍼블라스트2"
+            class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white" />
+        </div>
+      </div>
+      <div class="flex items-center justify-end gap-2 pt-2">
+        <button type="button" onclick="closeMemberModal()"
+          class="px-4 py-2 rounded-full bg-slate-800 text-slate-300 text-xs font-semibold hover:bg-slate-700 cursor-pointer">취소</button>
+        <button type="button" id="btn-save-member" onclick="saveMember()"
+          class="px-4 py-2 rounded-full bg-lime-400 text-slate-950 text-xs font-bold hover:bg-lime-300 cursor-pointer">저장하기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Simple Footer -->
+  <footer class="border-t border-slate-800 px-5 py-6 text-center text-xs text-slate-500">
+    © 2026 SANGAM RUNNING · 사내 러닝 동호회
+  </footer>
+
+  <script>
+    // =========================================================================
+    // 여기 내용만 수정하면 페이지 전체가 바로 바뀝니다
+    // =========================================================================
+    const SITE_DATA = {
+      nextRunText: '다음 정기런 · 매주 수요일 퇴근 후 19:00 · 평화의공원',
+
+      programs: [
+        {
+          badge: '수 19:00',
+          badgeCls: 'bg-lime-400/15 text-lime-300',
+          title: '수요 퇴근 정기런',
+          desc: '월드컵경기장역 평화의광장 집결. 페이스별 그룹으로 가볍게 달립니다.'
+        },
+        {
+          badge: '월 2회 강습',
+          badgeCls: 'bg-sky-400/15 text-sky-300',
+          title: '자세 교정 & 드릴',
+          desc: '강사님과 함께 워밍업, 착지·호흡법, 부상 예방 스트레칭을 배웁니다.'
+        },
+        {
+          badge: '주말 수시',
+          badgeCls: 'bg-amber-400/15 text-amber-300',
+          title: '주말 자유 벙런',
+          desc: '하늘공원 일출런, 한강 장거리(LSD) 등 사내 메신저에서 자유롭게 개설.'
+        }
+      ],
+
+      instructors: [
+        {
+          badge: '대표 코치',
+          initials: 'Coach A',
+          name: '김상암 강사님',
+          career: '풀코스 Sub-3 (2:54) · 생활스포츠지도사 2급',
+          specialty: '입문 자세 교정 · 부상 예방 · 마라톤 대비',
+          quote: '"기록보다 중요한 건 내일도 다시 뛰고 싶게 만드는 즐거운 러닝입니다."'
+        },
+        {
+          badge: '드릴 · 페이스 코치',
+          initials: 'Coach B',
+          name: '이월드 강사님',
+          career: '육상 중장거리 출신 · 공식 대회 페이서',
+          specialty: '러닝 드릴 · 호흡법 · 페이스 리딩',
+          quote: '"올바른 워밍업과 호흡만 익혀도 5km가 훨씬 가벼워집니다."'
+        }
+      ],
+
+      courses: {
+        green: {
+          badge: '입문자 추천 · 평지 순환',
+          badgeCls: 'bg-emerald-400/15 text-emerald-300',
+          title: '그린 코스 — 평화의공원 레이크 루프',
+          desc: '난지연못과 평화의공원 평탄한 산책로를 도는 가장 편안한 코스입니다. 러닝을 처음 시작하는 분께 딱 맞아요.',
+          dist: '4.0 km',
+          pace: "7'00\" ~ 7'30\"",
+          level: '★☆☆ 입문',
+          path: 'M 30 90 C 60 30, 180 30, 210 90 C 180 105, 60 105, 30 90',
+          start: [30, 90],
+          end: [210, 90],
+          route: '평화의광장 → 난지연못 → 별자리광장 → 평화의광장'
+        },
+        yellow: {
+          badge: '인기 코스 · 천변 직선',
+          badgeCls: 'bg-amber-400/15 text-amber-300',
+          title: '옐로 코스 — 불광천 시티런',
+          desc: '신호등 없이 불광천 러닝 전용로를 따라 쾌적하게 왕복하는 5km 베이직 코스입니다.',
+          dist: '5.0 km',
+          pace: "6'00\" ~ 6'30\"",
+          level: '★★☆ 초중급',
+          path: 'M 25 85 L 95 65 L 155 55 L 215 35',
+          start: [25, 85],
+          end: [215, 35],
+          route: '증산역 데크 → 월드컵천교 → 홍제천 합수부 반환'
+        },
+        blue: {
+          badge: '한강 뷰 · 중거리',
+          badgeCls: 'bg-sky-400/15 text-sky-300',
+          title: '블루 코스 — 난지한강 리버사이드',
+          desc: '탁 트인 한강 바람을 맞으며 달리는 7km 코스. 일몰 시간대와 주말 아침 풍경이 압권입니다.',
+          dist: '7.0 km',
+          pace: "5'15\" ~ 5'45\"",
+          level: '★★☆ 중급',
+          path: 'M 25 95 Q 80 70, 120 75 T 215 45',
+          start: [25, 95],
+          end: [215, 45],
+          route: '평화의광장 → 한강연결육교 → 난지캠핑장 반환'
+        },
+        red: {
+          badge: '업힐 훈련 · 뷰 맛집',
+          badgeCls: 'bg-rose-400/15 text-rose-300',
+          title: '레드 코스 — 하늘공원 업힐 챌린지',
+          desc: '하늘공원 순환 오르막을 정복하는 근력·심폐 강화 코스! 정상에서 서울 전경을 보며 단체사진을 찍습니다.',
+          dist: '6.0 km',
+          pace: "5'30\" ~ 6'15\"",
+          level: '★★★ 상급',
+          path: 'M 25 100 L 75 85 L 125 45 L 170 25 L 215 65',
+          start: [25, 100],
+          end: [215, 65],
+          route: '평화의광장 → 하늘공원 진입로 → 메타세쿼이아길 → 복귀'
+        }
+      },
+
+      races: [
+        { date: '2027.03.21 (일)', name: '2027 서울마라톤 (동아마라톤)', dist: '10K · 풀코스', status: '접수 예정', statusCls: 'bg-lime-400/15 text-lime-300' },
+        { date: '2027.04.18 (일)', name: '상암 월드컵공원 벚꽃런', dist: '5K · 10K', status: '단체 참가 추천', statusCls: 'bg-sky-400/15 text-sky-300' },
+        { date: '2027.05.16 (일)', name: '서울 하프마라톤', dist: '10K · 하프', status: '접수 예정', statusCls: 'bg-slate-800 text-slate-300' },
+        { date: '2027.11.07 (일)', name: 'JTBC 서울마라톤', dist: '10K · 풀코스', status: '하반기 목표', statusCls: 'bg-amber-400/15 text-amber-300' }
+      ],
+
+      faqs: [
+        { q: '러닝 입문자도 괜찮나요?', a: '물론입니다! 강사님과 함께 7분대 페이스 및 걷뛰부터 호흡법·준비운동까지 친절히 안내해 드립니다.' },
+        { q: '참여 신청은 어떻게 하나요?', a: '사내 메신저 상암 러닝 채널의 주간 일정 투표에 참석만 눌러주시면 됩니다.' },
+        { q: '매번 꼭 참석해야 하나요?', a: '아니요! 업무 일정에 맞춰 가능한 날에 편하게 참여하시면 됩니다. 불참 시 사전에만 공유해 주세요.' }
+      ]
+    };
+
+    // Render
+    document.getElementById('hero-next-run').textContent = SITE_DATA.nextRunText;
+
+    document.getElementById('programs-grid').innerHTML = SITE_DATA.programs.map(p => `
+      <div class="rounded-2xl bg-slate-900 border border-slate-800 p-4 hover:border-lime-400/50 transition">
+        <div class="inline-block px-2 py-0.5 rounded text-xs font-semibold mb-2 ${p.badgeCls}">${p.badge}</div>
+        <h3 class="text-sm font-bold text-white mb-1">${p.title}</h3>
+        <p class="text-xs text-slate-400 leading-relaxed">${p.desc}</p>
+      </div>
+    `).join('');
+
+    document.getElementById('instructors-grid').innerHTML = SITE_DATA.instructors.map(inst => `
+      <div class="rounded-2xl bg-slate-900 border border-slate-800 p-5 hover:border-lime-400/50 transition">
+        <div class="flex items-center gap-3.5 mb-3">
+          <div class="w-12 h-12 rounded-xl bg-lime-400/15 border border-lime-400/30 flex items-center justify-center shrink-0">
+            <span class="text-xs font-extrabold text-lime-300">${inst.initials}</span>
+          </div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-2">
+              <h3 class="text-base font-bold text-white">${inst.name}</h3>
+              <span class="px-2 py-0.5 rounded-full bg-slate-800 text-lime-300 text-xs font-semibold">${inst.badge}</span>
+            </div>
+            <div class="text-xs text-slate-400 mt-0.5">${inst.career}</div>
+          </div>
+        </div>
+        <p class="text-xs text-slate-200 leading-relaxed mb-2.5">${inst.quote}</p>
+        <div class="text-xs text-slate-400">담당: <span class="text-slate-300">${inst.specialty}</span></div>
+      </div>
+    `).join('');
+
+    document.getElementById('course-summary-grid').innerHTML = Object.entries(SITE_DATA.courses).map(([key, c]) => `
+      <div onclick="selectCourse('${key}'); document.getElementById('course-map').scrollIntoView({behavior:'smooth'});"
+        class="rounded-2xl bg-slate-900 border border-slate-800 p-4 hover:border-lime-400/50 transition cursor-pointer">
+        <div class="flex items-center justify-between gap-2 mb-1.5">
+          <span class="px-2 py-0.5 rounded-full text-xs font-bold ${c.badgeCls}">${c.dist}</span>
+          <span class="text-xs text-lime-400 font-mono font-semibold">${c.pace}</span>
+        </div>
+        <h3 class="text-sm font-bold text-white mb-1">${c.title}</h3>
+        <div class="text-xs text-slate-400">${c.route}</div>
+      </div>
+    `).join('');
+
+    document.getElementById('races-list').innerHTML = SITE_DATA.races.map(r => `
+      <div class="px-5 py-3.5 flex flex-wrap items-center justify-between gap-3 text-xs hover:bg-slate-800/40 transition">
+        <div class="flex flex-wrap items-center gap-3 min-w-0">
+          <span class="font-mono text-slate-400 w-28 shrink-0">${r.date}</span>
+          <span class="font-bold text-white text-sm">${r.name}</span>
+          <span class="text-slate-400">${r.dist}</span>
+        </div>
+        <span class="px-2.5 py-1 rounded-full font-semibold shrink-0 ${r.statusCls}">${r.status}</span>
+      </div>
+    `).join('');
+
+    document.getElementById('faq-list').innerHTML = SITE_DATA.faqs.map((f, i) => `
+      <details class="rounded-xl bg-slate-900 border border-slate-800 p-4" ${i === 0 ? 'open' : ''}>
+        <summary class="font-semibold text-white cursor-pointer flex items-center justify-between">
+          <span>${f.q}</span>
+          <span class="text-lime-400">+</span>
+        </summary>
+        <p class="mt-2 text-slate-400 leading-relaxed">${f.a}</p>
+      </details>
+    `).join('');
+
+    function selectCourse(key) {
+      const c = SITE_DATA.courses[key];
+      Object.keys(SITE_DATA.courses).forEach(k => {
+        const el = document.getElementById('ctab-' + k);
+        el.className = k === key
+          ? 'px-3 py-1.5 rounded-full text-xs font-bold cursor-pointer transition bg-lime-400 text-slate-950'
+          : 'px-3 py-1.5 rounded-full text-xs font-semibold cursor-pointer transition bg-slate-900 text-slate-300 border border-slate-700 hover:border-slate-500';
+      });
+      const badge = document.getElementById('course-badge');
+      badge.textContent = c.badge;
+      badge.className = 'inline-block px-2.5 py-0.5 rounded-full text-xs font-bold mb-2 ' + c.badgeCls;
+      document.getElementById('course-title').textContent = c.title;
+      document.getElementById('course-desc').textContent = c.desc;
+      document.getElementById('course-dist').textContent = c.dist;
+      document.getElementById('course-pace').textContent = c.pace;
+      document.getElementById('course-level').textContent = c.level;
+      document.getElementById('course-path').setAttribute('d', c.path);
+      document.getElementById('course-start').setAttribute('cx', c.start[0]);
+      document.getElementById('course-start').setAttribute('cy', c.start[1]);
+      document.getElementById('course-end').setAttribute('cx', c.end[0]);
+      document.getElementById('course-end').setAttribute('cy', c.end[1]);
+      document.getElementById('course-route-label').textContent = c.route;
+    }
+
+    function formatDuration(totalSec) {
+      const s = Math.round(totalSec);
+      const hrs = Math.floor(s / 3600);
+      const mins = Math.floor((s % 3600) / 60);
+      const secs = s % 60;
+      if (hrs > 0) return `${hrs}:${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+      return `${mins}:${String(secs).padStart(2, '0')}`;
+    }
+
+    function showView(viewName) {
+      document.getElementById('view-home').classList.toggle('hidden', viewName !== 'home');
+      document.getElementById('view-calc').classList.toggle('hidden', viewName !== 'calc');
+      document.getElementById('view-members').classList.toggle('hidden', viewName !== 'members');
+
+      const setActive = (id, active) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.classList.toggle('text-lime-400', active);
+        el.classList.toggle('font-bold', active);
+      };
+      setActive('nav-calc-desktop', viewName === 'calc');
+      setActive('nav-calc-mobile', viewName === 'calc');
+      setActive('nav-members-desktop', viewName === 'members');
+      setActive('nav-members-mobile', viewName === 'members');
+
+      if (viewName === 'calc') updatePace();
+      if (viewName === 'members') renderMembers();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function showHome(sectionId) {
+      showView('home');
+      if (sectionId && sectionId !== 'top') {
+        setTimeout(() => {
+          const el = document.getElementById(sectionId);
+          if (el) el.scrollIntoView({ behavior: 'smooth' });
+        }, 20);
+      }
+    }
+
+    function setCalcMode(mode) {
+      const isPace = mode === 'pace';
+      document.getElementById('calc-panel-pace').classList.toggle('hidden', !isPace);
+      document.getElementById('calc-panel-target').classList.toggle('hidden', isPace);
+      document.getElementById('cmode-pace').className = isPace
+        ? 'px-4 py-1.5 rounded-full font-bold cursor-pointer transition bg-lime-400 text-slate-950'
+        : 'px-4 py-1.5 rounded-full font-semibold cursor-pointer transition text-slate-400 hover:text-white';
+      document.getElementById('cmode-target').className = !isPace
+        ? 'px-4 py-1.5 rounded-full font-bold cursor-pointer transition bg-lime-400 text-slate-950'
+        : 'px-4 py-1.5 rounded-full font-semibold cursor-pointer transition text-slate-400 hover:text-white';
+    }
+
+    function setQuickPace(sec) {
+      document.getElementById('pace-slider').value = sec;
+      updatePace();
+    }
+
+    // =========================================================================
+    // [구글 시트 실시간 연동] Apps Script 웹 앱 배포 URL을 아래 따옴표 안에 넣으세요!
+    // 예: const SHEET_API_URL = 'https://script.google.com/macros/s/AKfycb.../exec';
+    // =========================================================================
+    const SHEET_API_URL = 'https://script.google.com/macros/s/AKfycbxdNy83s0DPIoI3jcKDRaBcXO7YKAP3Y1P3RkRu1qaKMhb8yoWvfYkcXgA3uv0MCz2hPw/exec';
+
+    const DEFAULT_MEMBERS = [
+      { name: '이주호', k10: '46:43', half: '1:39:00', shoes: '' },
+      { name: '김민호', k10: '', half: '1:43:30', shoes: '' },
+      { name: '김성훈', k10: '', half: '1:40:02', shoes: '' },
+      { name: '신동혁', k10: '', half: '1:35:05', shoes: '' },
+      { name: '한중현', k10: '51:37', half: '', shoes: '' },
+      { name: '전승규', k10: '59:59', half: '', shoes: '' },
+      { name: '최진우', k10: '49:44', half: '', shoes: '' }
+    ];
+
+    const STORAGE_KEY = 'sangam_running_members_v1';
+    let members = loadMembers();
+    let editingIndex = -1;
+    let tierMode = 'best';
+
+    function loadMembers() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return JSON.parse(JSON.stringify(DEFAULT_MEMBERS));
+    }
+
+    function persistMembers() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(members)); } catch (e) {}
+    }
+
+    async function fetchMembersFromSheet() {
+      if (!SHEET_API_URL) return;
+      const statusEl = document.getElementById('sync-status');
+      const refreshBtn = document.getElementById('btn-sync-refresh');
+      const resetBtn = document.getElementById('btn-reset-local');
+      refreshBtn.classList.remove('hidden');
+      resetBtn.classList.add('hidden');
+      statusEl.innerHTML = '<span class="text-amber-300">● 구글 시트에서 불러오는 중...</span>';
+      try {
+        const res = await fetch(SHEET_API_URL + '?t=' + Date.now());
+        const data = await res.json();
+        if (data && Array.isArray(data.members)) {
+          members = data.members.map(m => ({ ...m, k10: normalizeK10(m.k10) }));
+          persistMembers();
+          renderMembers();
+          updatePace();
+          statusEl.innerHTML = '<span class="text-lime-400 font-semibold">● 구글 시트 실시간 연동됨</span> (수정 시 전 회원에게 즉시 반영)';
+        }
+      } catch (err) {
+        statusEl.innerHTML = '<span class="text-rose-400">● 시트 연결 실패</span> (임시 저장 데이터 표시 중)';
+      }
+    }
+
+    function normalizeK10(str) {
+      if (!str) return '';
+      const clean = str.trim();
+      const m = clean.match(/^(\d{2,3}):(\d{2}):00$/);
+      if (m && parseInt(m[1], 10) >= 20) return `${m[1]}:${m[2]}`;
+      return clean;
+    }
+
+    function parseRecordSec(str) {
+      if (!str) return null;
+      const clean = str.trim();
+      if (!clean || clean === '?' || clean === '-') return null;
+      const parts = clean.split(':').map(Number);
+      if (parts.some(isNaN)) return null;
+      if (parts.length === 2) return parts[0] * 60 + parts[1];
+      if (parts.length === 3) return parts[0] * 3600 + parts[1] * 60 + parts[2];
+      return null;
+    }
+
+    const TIERS = [
+      { id: 'challenger', name: '챌린저', badgeCls: 'bg-rose-500/20 text-rose-300 border-rose-500/40', max10k: 2400, maxHalf: 5400, k10: '40분 미만', half: '1:30 미만' },
+      { id: 'diamond', name: '다이아', badgeCls: 'bg-sky-500/20 text-sky-300 border-sky-500/40', max10k: 2700, maxHalf: 6000, k10: '40 ~ 45분', half: '1:30 ~ 1:40' },
+      { id: 'platinum', name: '플래티넘', badgeCls: 'bg-teal-500/20 text-teal-300 border-teal-500/40', max10k: 3000, maxHalf: 6600, k10: '45 ~ 50분', half: '1:40 ~ 1:50' },
+      { id: 'gold', name: '골드', badgeCls: 'bg-amber-500/20 text-amber-300 border-amber-500/40', max10k: 3300, maxHalf: 7200, k10: '50 ~ 55분', half: '1:50 ~ 2:00' },
+      { id: 'silver', name: '실버', badgeCls: 'bg-slate-400/20 text-slate-200 border-slate-400/40', max10k: 3600, maxHalf: 8100, k10: '55 ~ 60분', half: '2:00 ~ 2:15' },
+      { id: 'bronze', name: '브론즈', badgeCls: 'bg-orange-500/20 text-orange-300 border-orange-500/40', max10k: 4200, maxHalf: 9000, k10: '60 ~ 70분', half: '2:15 ~ 2:30' },
+      { id: 'iron', name: '아이언', badgeCls: 'bg-slate-700/60 text-slate-300 border-slate-600', max10k: Infinity, maxHalf: Infinity, k10: '70분 이상', half: '2:30 이상' }
+    ];
+
+    function getTierIndexBy10k(sec) {
+      if (sec === null) return null;
+      return TIERS.findIndex(t => sec < t.max10k);
+    }
+
+    function getTierIndexByHalf(sec) {
+      if (sec === null) return null;
+      return TIERS.findIndex(t => sec < t.maxHalf);
+    }
+
+    function getMemberTierInfo(m, mode) {
+      const i10 = getTierIndexBy10k(parseRecordSec(m.k10));
+      const iH = getTierIndexByHalf(parseRecordSec(m.half));
+      if (mode === '10k') return i10 !== null ? { idx: i10, rec: m.k10 } : null;
+      if (mode === 'half') return iH !== null ? { idx: iH, rec: m.half } : null;
+      if (i10 !== null && iH !== null) {
+        return iH <= i10 ? { idx: iH, rec: `하프 ${m.half}` } : { idx: i10, rec: `10K ${m.k10}` };
+      }
+      if (iH !== null) return { idx: iH, rec: `하프 ${m.half}` };
+      if (i10 !== null) return { idx: i10, rec: `10K ${m.k10}` };
+      return null;
+    }
+
+    function setTierMode(mode) {
+      tierMode = mode;
+      ['best', '10k', 'half'].forEach(k => {
+        const el = document.getElementById('tmode-' + k);
+        el.className = k === mode
+          ? 'px-2.5 py-1 rounded-full font-bold cursor-pointer transition bg-lime-400 text-slate-950'
+          : 'px-2.5 py-1 rounded-full font-semibold cursor-pointer transition text-slate-400 hover:text-white';
+      });
+      updatePace();
+    }
+
+    function renderTierTable(sec10k) {
+      const myTierIdx = getTierIndexBy10k(sec10k);
+      const myTier = TIERS[myTierIdx] || TIERS[TIERS.length - 1];
+      document.getElementById('my-tier-badge').textContent = `내 페이스 티어: ${myTier.name}`;
+
+      document.getElementById('tier-table-body').innerHTML = TIERS.map((t, idx) => {
+        const isMe = idx === myTierIdx;
+        const tierMembers = members
+          .map(m => ({ name: m.name, info: getMemberTierInfo(m, tierMode) }))
+          .filter(x => x.info && x.info.idx === idx);
+
+        const memberHtml = tierMembers.length > 0
+          ? `<div class="flex flex-wrap gap-1.5">${tierMembers.map(x =>
+              `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-slate-950 border border-slate-700 text-slate-200">
+                <strong class="text-white">${x.name}</strong>
+                <span class="text-slate-400 font-mono">${x.info.rec}</span>
+              </span>`
+            ).join('')}</div>`
+          : '<span class="text-slate-600">-</span>';
+
+        return `
+          <tr class="${isMe ? 'bg-lime-400/10' : 'hover:bg-slate-800/30'} transition">
+            <td class="py-3 pr-3 whitespace-nowrap">
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border font-bold ${t.badgeCls}">
+                ${t.name}
+              </span>
+              ${isMe ? '<span class="ml-1.5 text-lime-400 font-bold">◀ MY</span>' : ''}
+            </td>
+            <td class="py-3 px-3 font-mono whitespace-nowrap ${isMe ? 'text-lime-300 font-bold' : 'text-white'}">${t.k10}</td>
+            <td class="py-3 px-3 font-mono whitespace-nowrap ${isMe ? 'text-lime-300 font-bold' : 'text-slate-300'}">${t.half}</td>
+            <td class="py-3 pl-3 min-w-[180px]">${memberHtml}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function renderMembers() {
+      document.getElementById('members-table-body').innerHTML = members.map((m, idx) => {
+        const best = getMemberTierInfo(m, 'best');
+        const tierBadge = best
+          ? `<span class="px-2 py-0.5 rounded-full border font-bold ${TIERS[best.idx].badgeCls}">${TIERS[best.idx].name}</span>`
+          : '<span class="text-slate-600">미측정</span>';
+        return `
+          <tr class="hover:bg-slate-800/30 transition">
+            <td class="py-3.5 px-4 font-bold text-white whitespace-nowrap">${m.name}</td>
+            <td class="py-3.5 px-4 whitespace-nowrap">${tierBadge}</td>
+            <td class="py-3.5 px-4 font-mono whitespace-nowrap ${m.k10 ? 'text-lime-300 font-semibold' : 'text-slate-600'}">${m.k10 || '-'}</td>
+            <td class="py-3.5 px-4 font-mono whitespace-nowrap ${m.half ? 'text-sky-300 font-semibold' : 'text-slate-600'}">${m.half || '-'}</td>
+            <td class="py-3.5 px-4 text-slate-300 min-w-[160px]">${m.shoes || '<span class="text-slate-600">미입력</span>'}</td>
+            <td class="py-3.5 px-4 text-right whitespace-nowrap">
+              <button type="button" onclick="openMemberModal(${idx})"
+                class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold cursor-pointer">수정</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function openMemberModal(idx) {
+      editingIndex = idx;
+      const isNew = idx === -1;
+      const m = isNew ? { name: '', k10: '', half: '', shoes: '' } : members[idx];
+      document.getElementById('modal-title').textContent = isNew ? '새 회원 추가' : `${m.name} 기록 수정`;
+      document.getElementById('m-name').value = m.name;
+      document.getElementById('m-10k').value = m.k10 || '';
+      document.getElementById('m-half').value = m.half || '';
+      document.getElementById('m-shoes').value = m.shoes || '';
+      document.getElementById('member-modal').classList.remove('hidden');
+    }
+
+    function closeMemberModal() {
+      document.getElementById('member-modal').classList.add('hidden');
+    }
+
+    async function saveMember() {
+      const name = document.getElementById('m-name').value.trim();
+      if (!name) { alert('이름을 입력해 주세요.'); return; }
+      const entry = {
+        name,
+        k10: document.getElementById('m-10k').value.trim(),
+        half: document.getElementById('m-half').value.trim(),
+        shoes: document.getElementById('m-shoes').value.trim()
+      };
+
+      if (SHEET_API_URL) {
+        const btn = document.getElementById('btn-save-member');
+        btn.disabled = true;
+        btn.textContent = '저장 중...';
+        try {
+          const res = await fetch(SHEET_API_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({ action: 'save', index: editingIndex, member: entry })
+          });
+          const data = await res.json();
+          if (data && Array.isArray(data.members)) {
+            members = data.members.map(m => ({ ...m, k10: normalizeK10(m.k10) }));
+            persistMembers();
+            renderMembers();
+            updatePace();
+          } else {
+            await fetchMembersFromSheet();
+          }
+          closeMemberModal();
+        } catch (err) {
+          alert('구글 시트 저장 중 오류가 발생했습니다. 잠시 후 다시 시도해 주세요.');
+        } finally {
+          btn.disabled = false;
+          btn.textContent = '저장하기';
+        }
+        return;
+      }
+
+      if (editingIndex === -1) members.push(entry);
+      else members[editingIndex] = entry;
+      persistMembers();
+      renderMembers();
+      updatePace();
+      closeMemberModal();
+    }
+
+    function resetMembers() {
+      if (!confirm('초기 회원명단으로 되돌릴까요?')) return;
+      members = JSON.parse(JSON.stringify(DEFAULT_MEMBERS));
+      persistMembers();
+      renderMembers();
+      updatePace();
+    }
+
+    function updatePace() {
+      const secPerKm = parseInt(document.getElementById('pace-slider').value, 10);
+      const min = Math.floor(secPerKm / 60);
+      const sec = secPerKm % 60;
+      document.getElementById('pace-label').textContent = `${min}'${String(sec).padStart(2, '0')}"`;
+      document.getElementById('pace-speed').textContent = `(${(3600 / secPerKm).toFixed(1)} km/h)`;
+
+      document.getElementById('res-5k').textContent = formatDuration(secPerKm * 5);
+      document.getElementById('res-10k').textContent = formatDuration(secPerKm * 10);
+      document.getElementById('res-half').textContent = formatDuration(secPerKm * 21.0975);
+      document.getElementById('res-full').textContent = formatDuration(secPerKm * 42.195);
+
+      const grp = document.getElementById('pace-group');
+      if (secPerKm >= 410) grp.textContent = '추천: 그린 그룹 (입문)';
+      else if (secPerKm >= 350) grp.textContent = '추천: 옐로 그룹 (베이직)';
+      else grp.textContent = '추천: 블루/레드 그룹 (중상급)';
+
+      renderTierTable(secPerKm * 10);
+    }
+
+    function updateTargetPace() {
+      const dist = parseFloat(document.getElementById('target-dist').value);
+      const hr = Math.max(0, parseInt(document.getElementById('target-hr').value || '0', 10));
+      const mn = Math.max(0, parseInt(document.getElementById('target-min').value || '0', 10));
+      const totalSec = hr * 3600 + mn * 60;
+      if (totalSec <= 0 || !dist) return;
+      const secPerKm = Math.round(totalSec / dist);
+      const pMin = Math.floor(secPerKm / 60);
+      const pSec = secPerKm % 60;
+      document.getElementById('target-pace-out').textContent = `${pMin}'${String(pSec).padStart(2, '0')}" / km`;
+      document.getElementById('target-speed-out').textContent = `평균 시속 ${(3600 / secPerKm).toFixed(1)} km/h`;
+    }
+
+    selectCourse('green');
+    setCalcMode('pace');
+    setTierMode('best');
+    renderMembers();
+    updateTargetPace();
+    if (SHEET_API_URL) fetchMembersFromSheet();
+  </script>
+</body>
+</html>
