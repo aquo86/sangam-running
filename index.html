@@ -32,7 +32,7 @@
         <a href="#course-map" onclick="showHome('course-map'); return false;" class="hover:text-lime-400 transition">코스 맵</a>
         <button type="button" id="nav-calc-desktop" onclick="showView('calc')" class="hover:text-lime-400 transition cursor-pointer">페이스 계산기</button>
         <a href="#running-courses" onclick="showHome('running-courses'); return false;" class="hover:text-lime-400 transition">러닝코스</a>
-        <a href="#races" onclick="showHome('races'); return false;" class="hover:text-lime-400 transition">대회일정</a>
+        <button type="button" id="nav-races-desktop" onclick="showView('races')" class="hover:text-lime-400 transition cursor-pointer">대회일정</button>
         <a href="#faq" onclick="showHome('faq'); return false;" class="hover:text-lime-400 transition">FAQ</a>
         <button type="button" id="nav-members-desktop" onclick="showView('members')" class="hover:text-lime-400 transition cursor-pointer">회원명단</button>
       </nav>
@@ -47,7 +47,7 @@
       <a href="#course-map" onclick="showHome('course-map'); return false;" class="hover:text-lime-400">코스 맵</a>
       <button type="button" id="nav-calc-mobile" onclick="showView('calc')" class="hover:text-lime-400 cursor-pointer">페이스 계산기</button>
       <a href="#running-courses" onclick="showHome('running-courses'); return false;" class="hover:text-lime-400">러닝코스</a>
-      <a href="#races" onclick="showHome('races'); return false;" class="hover:text-lime-400">대회일정</a>
+      <button type="button" id="nav-races-mobile" onclick="showView('races')" class="hover:text-lime-400 cursor-pointer">대회일정</button>
       <a href="#faq" onclick="showHome('faq'); return false;" class="hover:text-lime-400">FAQ</a>
       <button type="button" id="nav-members-mobile" onclick="showView('members')" class="hover:text-lime-400 cursor-pointer">회원명단</button>
     </nav>
@@ -170,16 +170,7 @@
       <div id="course-summary-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
     </section>
 
-    <!-- 6. 대회일정 -->
-    <section id="races" class="scroll-mt-24">
-      <div class="mb-4">
-        <div class="text-xs font-bold uppercase tracking-wider text-lime-400">RACE SCHEDULE</div>
-        <h2 class="text-xl font-bold text-white">주요 대회일정</h2>
-      </div>
-      <div id="races-list" class="rounded-2xl bg-slate-900 border border-slate-800 divide-y divide-slate-800 overflow-hidden"></div>
-    </section>
-
-    <!-- 7. 자주 묻는 질문 -->
+    <!-- 5. 자주 묻는 질문 -->
     <section id="faq" class="scroll-mt-24">
       <div class="mb-3">
         <div class="text-xs font-bold uppercase tracking-wider text-lime-400">FAQ</div>
@@ -328,6 +319,91 @@
         <p class="text-xs text-slate-500 mt-3">* 위 슬라이더를 움직이면 내 현재 페이스 기준 티어(`◀ MY`)가 표시되며, 회원명단 기록 수정 시 티어표에도 즉시 반영됩니다.</p>
       </div>
     </section>
+  </div>
+
+  <!-- RACES VIEW (Dedicated Screen) -->
+  <div id="view-races" class="hidden">
+    <section class="max-w-4xl mx-auto px-5 py-10 space-y-6">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <div class="text-xs font-bold uppercase tracking-wider text-lime-400">RACE SCHEDULE</div>
+          <h1 class="text-2xl sm:text-3xl font-extrabold text-white mt-1">상암 러닝 대회일정</h1>
+          <p class="text-xs sm:text-sm text-slate-400 mt-1">주요 마라톤 일정을 한눈에 보고, 새 대회를 자유롭게 추가·관리할 수 있습니다.</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="openRaceModal(-1)"
+            class="px-3.5 py-2 rounded-full bg-lime-400 text-slate-950 text-xs font-bold hover:bg-lime-300 transition cursor-pointer">
+            + 대회 추가
+          </button>
+          <button type="button" onclick="showHome('top')"
+            class="px-3.5 py-2 rounded-full bg-slate-900 border border-slate-700 text-xs font-semibold text-slate-200 hover:border-lime-400/60 hover:text-lime-300 transition cursor-pointer">
+            ← 메인
+          </button>
+        </div>
+      </div>
+
+      <div class="rounded-xl bg-slate-900/70 border border-slate-800 px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400">
+        <span>추가·수정한 일정은 이 브라우저에 저장됩니다. (원하시면 구글 시트 2번째 탭으로 전 회원 실시간 연동 가능)</span>
+        <button type="button" onclick="resetRaces()" class="text-slate-400 hover:text-lime-300 underline cursor-pointer">기본 일정 복원</button>
+      </div>
+
+      <!-- Races List -->
+      <div id="races-list" class="rounded-2xl bg-slate-900 border border-slate-800 divide-y divide-slate-800 overflow-hidden"></div>
+    </section>
+  </div>
+
+  <!-- Race Edit/Add Modal -->
+  <div id="race-modal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-md rounded-2xl bg-slate-900 border border-slate-700 p-6 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h3 id="race-modal-title" class="text-base font-bold text-white">새 대회 추가</h3>
+        <button type="button" onclick="closeRaceModal()" class="text-slate-400 hover:text-white text-lg cursor-pointer">&times;</button>
+      </div>
+      <div class="space-y-3 text-xs">
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-slate-400 mb-1">날짜</label>
+            <input id="r-date" type="text" placeholder="예: 2027.05.10 (일)"
+              class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white font-mono" />
+          </div>
+          <div>
+            <label class="block text-slate-400 mb-1">상태</label>
+            <select id="r-status" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white">
+              <option value="접수 예정">접수 예정</option>
+              <option value="접수 중">접수 중</option>
+              <option value="단체 참가 추천">단체 참가 추천</option>
+              <option value="하반기 목표">하반기 목표</option>
+              <option value="접수 마감">접수 마감</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block text-slate-400 mb-1">대회명</label>
+          <input id="r-name" type="text" placeholder="예: 2027 춘천마라톤"
+            class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white" />
+        </div>
+        <div>
+          <label class="block text-slate-400 mb-1">종목 / 거리</label>
+          <input id="r-dist" type="text" placeholder="예: 10K · 하프 · 풀코스"
+            class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white" />
+        </div>
+        <div>
+          <label class="block text-slate-400 mb-1">메모 / 참가 회원 (선택)</label>
+          <input id="r-memo" type="text" placeholder="예: 단체 접수 예정 / 이주호, 신동혁 참가"
+            class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white" />
+        </div>
+      </div>
+      <div class="flex items-center justify-between gap-2 pt-2">
+        <button type="button" id="btn-delete-race" onclick="deleteRace()"
+          class="hidden px-3.5 py-2 rounded-full bg-rose-500/15 text-rose-300 text-xs font-semibold hover:bg-rose-500/25 cursor-pointer">삭제</button>
+        <div class="flex items-center gap-2 ml-auto">
+          <button type="button" onclick="closeRaceModal()"
+            class="px-4 py-2 rounded-full bg-slate-800 text-slate-300 text-xs font-semibold hover:bg-slate-700 cursor-pointer">취소</button>
+          <button type="button" onclick="saveRace()"
+            class="px-4 py-2 rounded-full bg-lime-400 text-slate-950 text-xs font-bold hover:bg-lime-300 cursor-pointer">저장하기</button>
+        </div>
+      </div>
+    </div>
   </div>
 
   <!-- MEMBERS VIEW (Dedicated Screen) -->
@@ -595,16 +671,105 @@
       </div>
     `).join('');
 
-    document.getElementById('races-list').innerHTML = SITE_DATA.races.map(r => `
-      <div class="px-5 py-3.5 flex flex-wrap items-center justify-between gap-3 text-xs hover:bg-slate-800/40 transition">
-        <div class="flex flex-wrap items-center gap-3 min-w-0">
-          <span class="font-mono text-slate-400 w-28 shrink-0">${r.date}</span>
-          <span class="font-bold text-white text-sm">${r.name}</span>
-          <span class="text-slate-400">${r.dist}</span>
+    const RACE_STATUS_CLS = {
+      '접수 예정': 'bg-lime-400/15 text-lime-300',
+      '접수 중': 'bg-emerald-400/20 text-emerald-300',
+      '단체 참가 추천': 'bg-sky-400/15 text-sky-300',
+      '하반기 목표': 'bg-amber-400/15 text-amber-300',
+      '접수 마감': 'bg-slate-800 text-slate-400'
+    };
+
+    const RACE_STORAGE_KEY = 'sangam_running_races_v1';
+    let races = loadRaces();
+    let editingRaceIndex = -1;
+
+    function loadRaces() {
+      try {
+        const raw = localStorage.getItem(RACE_STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return JSON.parse(JSON.stringify(SITE_DATA.races));
+    }
+
+    function persistRaces() {
+      try { localStorage.setItem(RACE_STORAGE_KEY, JSON.stringify(races)); } catch (e) {}
+    }
+
+    function renderRaces() {
+      const container = document.getElementById('races-list');
+      if (!races.length) {
+        container.innerHTML = '<div class="p-8 text-center text-xs text-slate-500">등록된 대회일정이 없습니다. 우측 상단 [+ 대회 추가]를 눌러 추가해 주세요.</div>';
+        return;
+      }
+      container.innerHTML = races.map((r, idx) => `
+        <div class="px-5 py-4 flex flex-wrap items-center justify-between gap-3 text-xs hover:bg-slate-800/40 transition">
+          <div class="space-y-1 min-w-0 flex-1">
+            <div class="flex flex-wrap items-center gap-2.5">
+              <span class="font-mono text-slate-400 shrink-0">${r.date}</span>
+              <span class="font-bold text-white text-sm">${r.name}</span>
+              <span class="text-slate-400">${r.dist}</span>
+            </div>
+            ${r.memo ? `<div class="text-slate-400">💬 ${r.memo}</div>` : ''}
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <span class="px-2.5 py-1 rounded-full font-semibold ${RACE_STATUS_CLS[r.status] || 'bg-slate-800 text-slate-300'}">${r.status}</span>
+            <button type="button" onclick="openRaceModal(${idx})"
+              class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold cursor-pointer">수정</button>
+          </div>
         </div>
-        <span class="px-2.5 py-1 rounded-full font-semibold shrink-0 ${r.statusCls}">${r.status}</span>
-      </div>
-    `).join('');
+      `).join('');
+    }
+
+    function openRaceModal(idx) {
+      editingRaceIndex = idx;
+      const isNew = idx === -1;
+      const r = isNew ? { date: '', name: '', dist: '', status: '접수 예정', memo: '' } : races[idx];
+      document.getElementById('race-modal-title').textContent = isNew ? '새 대회 추가' : '대회일정 수정';
+      document.getElementById('r-date').value = r.date || '';
+      document.getElementById('r-name').value = r.name || '';
+      document.getElementById('r-dist').value = r.dist || '';
+      document.getElementById('r-status').value = r.status || '접수 예정';
+      document.getElementById('r-memo').value = r.memo || '';
+      document.getElementById('btn-delete-race').classList.toggle('hidden', isNew);
+      document.getElementById('race-modal').classList.remove('hidden');
+    }
+
+    function closeRaceModal() {
+      document.getElementById('race-modal').classList.add('hidden');
+    }
+
+    function saveRace() {
+      const name = document.getElementById('r-name').value.trim();
+      if (!name) { alert('대회명을 입력해 주세요.'); return; }
+      const entry = {
+        date: document.getElementById('r-date').value.trim() || '일정 미정',
+        name,
+        dist: document.getElementById('r-dist').value.trim() || '-',
+        status: document.getElementById('r-status').value,
+        memo: document.getElementById('r-memo').value.trim()
+      };
+      if (editingRaceIndex === -1) races.push(entry);
+      else races[editingRaceIndex] = entry;
+      persistRaces();
+      renderRaces();
+      closeRaceModal();
+    }
+
+    function deleteRace() {
+      if (editingRaceIndex < 0) return;
+      if (!confirm('이 대회일정을 삭제할까요?')) return;
+      races.splice(editingRaceIndex, 1);
+      persistRaces();
+      renderRaces();
+      closeRaceModal();
+    }
+
+    function resetRaces() {
+      if (!confirm('기본 주요 대회일정으로 되돌릴까요?')) return;
+      races = JSON.parse(JSON.stringify(SITE_DATA.races));
+      persistRaces();
+      renderRaces();
+    }
 
     document.getElementById('faq-list').innerHTML = SITE_DATA.faqs.map((f, i) => `
       <details class="rounded-xl bg-slate-900 border border-slate-800 p-4" ${i === 0 ? 'open' : ''}>
@@ -652,6 +817,7 @@
     function showView(viewName) {
       document.getElementById('view-home').classList.toggle('hidden', viewName !== 'home');
       document.getElementById('view-calc').classList.toggle('hidden', viewName !== 'calc');
+      document.getElementById('view-races').classList.toggle('hidden', viewName !== 'races');
       document.getElementById('view-members').classList.toggle('hidden', viewName !== 'members');
 
       const setActive = (id, active) => {
@@ -662,10 +828,13 @@
       };
       setActive('nav-calc-desktop', viewName === 'calc');
       setActive('nav-calc-mobile', viewName === 'calc');
+      setActive('nav-races-desktop', viewName === 'races');
+      setActive('nav-races-mobile', viewName === 'races');
       setActive('nav-members-desktop', viewName === 'members');
       setActive('nav-members-mobile', viewName === 'members');
 
       if (viewName === 'calc') updatePace();
+      if (viewName === 'races') renderRaces();
       if (viewName === 'members') renderMembers();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
@@ -981,6 +1150,7 @@
     selectCourse('green');
     setCalcMode('pace');
     setTierMode('best');
+    renderRaces();
     renderMembers();
     updateTargetPace();
     if (SHEET_API_URL) fetchMembersFromSheet();
