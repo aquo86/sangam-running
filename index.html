@@ -299,7 +299,6 @@
               <button type="button" id="tmode-10k" onclick="setTierMode('10k')" class="px-2.5 py-1 rounded-full font-semibold cursor-pointer transition">10K</button>
               <button type="button" id="tmode-half" onclick="setTierMode('half')" class="px-2.5 py-1 rounded-full font-semibold cursor-pointer transition">하프</button>
             </div>
-            <span id="my-tier-badge" class="px-3 py-1 rounded-full bg-lime-400/15 border border-lime-400/30 text-lime-300 text-xs font-bold"></span>
           </div>
         </div>
 
@@ -316,7 +315,7 @@
             <tbody id="tier-table-body" class="divide-y divide-slate-800/80"></tbody>
           </table>
         </div>
-        <p class="text-xs text-slate-500 mt-3">* 위 슬라이더를 움직이면 내 현재 페이스 기준 티어(`◀ MY`)가 표시되며, 회원명단 기록 수정 시 티어표에도 즉시 반영됩니다.</p>
+        <p class="text-xs text-slate-500 mt-3">* 회원명단에서 기록을 수정하면 티어표에도 실시간 반영됩니다.</p>
       </div>
     </section>
   </div>
@@ -1097,13 +1096,8 @@
       updatePace();
     }
 
-    function renderTierTable(sec10k) {
-      const myTierIdx = getTierIndexBy10k(sec10k);
-      const myTier = TIERS[myTierIdx] || TIERS[TIERS.length - 1];
-      document.getElementById('my-tier-badge').textContent = `내 페이스 티어: ${myTier.name}`;
-
+    function renderTierTable() {
       document.getElementById('tier-table-body').innerHTML = TIERS.map((t, idx) => {
-        const isMe = idx === myTierIdx;
         const tierMembers = members
           .map(m => ({ name: m.name, info: getMemberTierInfo(m, tierMode) }))
           .filter(x => x.info && x.info.idx === idx);
@@ -1118,15 +1112,14 @@
           : '<span class="text-slate-600">-</span>';
 
         return `
-          <tr class="${isMe ? 'bg-lime-400/10' : 'hover:bg-slate-800/30'} transition">
+          <tr class="hover:bg-slate-800/30 transition">
             <td class="py-3 pr-3 whitespace-nowrap">
               <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border font-bold ${t.badgeCls}">
                 ${t.name}
               </span>
-              ${isMe ? '<span class="ml-1.5 text-lime-400 font-bold">◀ MY</span>' : ''}
             </td>
-            <td class="py-3 px-3 font-mono whitespace-nowrap ${isMe ? 'text-lime-300 font-bold' : 'text-white'}">${t.k10}</td>
-            <td class="py-3 px-3 font-mono whitespace-nowrap ${isMe ? 'text-lime-300 font-bold' : 'text-slate-300'}">${t.half}</td>
+            <td class="py-3 px-3 font-mono whitespace-nowrap text-white">${t.k10}</td>
+            <td class="py-3 px-3 font-mono whitespace-nowrap text-slate-300">${t.half}</td>
             <td class="py-3 pl-3 min-w-[180px]">${memberHtml}</td>
           </tr>
         `;
@@ -1243,7 +1236,7 @@
       else if (secPerKm >= 350) grp.textContent = '추천: 옐로 그룹 (베이직)';
       else grp.textContent = '추천: 블루/레드 그룹 (중상급)';
 
-      renderTierTable(secPerKm * 10);
+      renderTierTable();
     }
 
     function updateTargetPace() {
