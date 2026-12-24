@@ -103,8 +103,9 @@
         <div class="md:col-span-5 flex items-center gap-4">
           <div id="w-icon" class="w-14 h-14 rounded-2xl bg-slate-950 border border-slate-800 flex items-center justify-center text-2xl shrink-0">🌤️</div>
           <div>
-            <div class="flex items-center gap-2">
-              <span class="text-xs font-semibold text-slate-400">상암 월드컵공원 실시간</span>
+            <div id="w-date" class="text-[11px] font-mono text-slate-400 mb-0.5"></div>
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="text-xs font-semibold text-slate-300">상암 월드컵공원 실시간</span>
               <span id="w-badge" class="px-2 py-0.5 rounded-full text-xs font-bold bg-slate-800 text-slate-300">불러오는 중</span>
             </div>
             <div class="flex items-baseline gap-2 mt-0.5">
@@ -114,7 +115,7 @@
           </div>
         </div>
         <div class="md:col-span-7 md:border-l md:border-slate-800 md:pl-5 space-y-2">
-          <div class="text-xs font-bold text-lime-400">오늘 화요 퇴근런 추천 복장</div>
+          <div id="w-outfit-title" class="text-xs font-bold text-lime-400">오늘 러닝 추천 복장</div>
           <div id="w-outfit" class="flex flex-wrap gap-1.5"></div>
           <div id="w-tip" class="text-xs text-slate-400"></div>
         </div>
@@ -310,38 +311,6 @@
           </div>
           <div id="target-speed-out" class="text-xs text-slate-300 font-mono">평균 시속 10.9 km/h</div>
         </div>
-      </div>
-
-      <!-- Fun Tier Table (10K & Half) -->
-      <div class="rounded-2xl bg-slate-900 border border-slate-800 p-5 sm:p-6">
-        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
-          <div>
-            <div class="text-xs font-bold uppercase tracking-wider text-lime-400">FOR FUN · RUNNING TIER</div>
-            <h2 class="text-lg font-bold text-white mt-0.5">재미로 보는 10K · 하프 기록별 티어</h2>
-          </div>
-          <div class="flex flex-wrap items-center gap-2">
-            <div class="inline-flex rounded-full bg-slate-950 border border-slate-800 p-0.5 text-xs">
-              <button type="button" id="tmode-best" onclick="setTierMode('best')" class="px-2.5 py-1 rounded-full font-bold cursor-pointer transition">통합</button>
-              <button type="button" id="tmode-10k" onclick="setTierMode('10k')" class="px-2.5 py-1 rounded-full font-semibold cursor-pointer transition">10K</button>
-              <button type="button" id="tmode-half" onclick="setTierMode('half')" class="px-2.5 py-1 rounded-full font-semibold cursor-pointer transition">하프</button>
-            </div>
-          </div>
-        </div>
-
-        <div class="overflow-x-auto">
-          <table class="w-full text-left text-xs border-collapse">
-            <thead>
-              <tr class="border-b border-slate-800 text-slate-400">
-                <th class="py-2.5 pr-3 font-semibold">티어</th>
-                <th class="py-2.5 px-3 font-semibold">10K 기록</th>
-                <th class="py-2.5 px-3 font-semibold">하프 (21.1K)</th>
-                <th class="py-2.5 pl-3 font-semibold">상암 러닝 회원 현황</th>
-              </tr>
-            </thead>
-            <tbody id="tier-table-body" class="divide-y divide-slate-800/80"></tbody>
-          </table>
-        </div>
-        <p class="text-xs text-slate-500 mt-3">* 회원명단에서 기록을 수정하면 티어표에도 실시간 반영됩니다.</p>
       </div>
     </section>
   </div>
@@ -578,7 +547,7 @@
         <div>
           <div class="text-xs font-bold uppercase tracking-wider text-lime-400">MEMBERS &amp; RECORDS</div>
           <h1 class="text-2xl sm:text-3xl font-extrabold text-white mt-1">상암 러닝 회원명단</h1>
-          <p class="text-xs sm:text-sm text-slate-400 mt-1">보유 러닝화와 10K · 하프 개인 최고 기록(PB)을 정리하고 수정할 수 있습니다.</p>
+          <p class="text-xs sm:text-sm text-slate-400 mt-1">보유 러닝화와 10K · 하프 · 풀코스 개인 최고 기록(PB)을 정리하고 수정할 수 있습니다.</p>
         </div>
         <div class="flex items-center gap-2">
           <button type="button" onclick="openMemberModal(-1)"
@@ -607,9 +576,9 @@
             <thead>
               <tr class="border-b border-slate-800 bg-slate-950/60 text-slate-400">
                 <th class="py-3 px-4 font-semibold">이름</th>
-                <th class="py-3 px-4 font-semibold">티어</th>
                 <th class="py-3 px-4 font-semibold">10K PB</th>
                 <th class="py-3 px-4 font-semibold">하프 PB</th>
+                <th class="py-3 px-4 font-semibold">풀코스 PB</th>
                 <th class="py-3 px-4 font-semibold">보유 러닝화</th>
                 <th class="py-3 px-4 font-semibold text-right">관리</th>
               </tr>
@@ -634,7 +603,7 @@
           <input id="m-name" type="text" placeholder="예: 홍길동"
             class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white" />
         </div>
-        <div class="grid grid-cols-2 gap-3">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div>
             <label class="block text-slate-400 mb-1">10K 기록 (분:초)</label>
             <input id="m-10k" type="text" placeholder="예: 48:30"
@@ -643,6 +612,11 @@
           <div>
             <label class="block text-slate-400 mb-1">하프 기록 (시:분:초)</label>
             <input id="m-half" type="text" placeholder="예: 1:42:00"
+              class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white font-mono" />
+          </div>
+          <div>
+            <label class="block text-slate-400 mb-1">풀코스 (시:분:초)</label>
+            <input id="m-full" type="text" placeholder="예: 3:45:00"
               class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white font-mono" />
           </div>
         </div>
@@ -1142,24 +1116,26 @@
     const SHEET_API_URL = 'https://script.google.com/macros/s/AKfycbxdNy83s0DPIoI3jcKDRaBcXO7YKAP3Y1P3RkRu1qaKMhb8yoWvfYkcXgA3uv0MCz2hPw/exec';
 
     const DEFAULT_MEMBERS = [
-      { name: '이주호', k10: '46:43', half: '1:39:00', shoes: '' },
-      { name: '김민호', k10: '', half: '1:43:30', shoes: '' },
-      { name: '김성훈', k10: '', half: '1:40:02', shoes: '' },
-      { name: '신동혁', k10: '', half: '1:35:05', shoes: '' },
-      { name: '한중현', k10: '51:37', half: '', shoes: '' },
-      { name: '전승규', k10: '59:59', half: '', shoes: '' },
-      { name: '최진우', k10: '49:44', half: '', shoes: '' }
+      { name: '이주호', k10: '46:43', half: '1:39:00', full: '', shoes: '' },
+      { name: '김민호', k10: '', half: '1:43:30', full: '', shoes: '' },
+      { name: '김성훈', k10: '', half: '1:40:02', full: '', shoes: '' },
+      { name: '신동혁', k10: '', half: '1:35:05', full: '', shoes: '' },
+      { name: '한중현', k10: '51:37', half: '', full: '', shoes: '' },
+      { name: '전승규', k10: '59:59', half: '', full: '', shoes: '' },
+      { name: '최진우', k10: '49:44', half: '', full: '', shoes: '' }
     ];
 
     const STORAGE_KEY = 'sangam_running_members_v1';
     let members = loadMembers();
     let editingIndex = -1;
-    let tierMode = 'best';
 
     function loadMembers() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) return JSON.parse(raw);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          return parsed.map(m => ({ full: '', ...m }));
+        }
       } catch (e) {}
       return JSON.parse(JSON.stringify(DEFAULT_MEMBERS));
     }
@@ -1180,10 +1156,9 @@
         const res = await fetch(SHEET_API_URL + '?t=' + Date.now());
         const data = await res.json();
         if (data && Array.isArray(data.members)) {
-          members = data.members.map(m => ({ ...m, k10: normalizeK10(m.k10) }));
+          members = data.members.map(m => ({ full: '', ...m, k10: normalizeK10(m.k10) }));
           persistMembers();
           renderMembers();
-          updatePace();
           statusEl.innerHTML = '<span class="text-lime-400 font-semibold">● 구글 시트 실시간 연동됨</span> (수정 시 전 회원에게 즉시 반영)';
         }
       } catch (err) {
@@ -1199,121 +1174,31 @@
       return clean;
     }
 
-    function parseRecordSec(str) {
-      if (!str) return null;
-      const clean = str.trim();
-      if (!clean || clean === '?' || clean === '-') return null;
-      const parts = clean.split(':').map(Number);
-      if (parts.some(isNaN)) return null;
-      if (parts.length === 2) return parts[0] * 60 + parts[1];
-      if (parts.length === 3) return parts[0] * 3600 + parts[1] * 60 + parts[2];
-      return null;
-    }
-
-    const TIERS = [
-      { id: 'challenger', name: '챌린저', badgeCls: 'bg-rose-500/20 text-rose-300 border-rose-500/40', max10k: 2400, maxHalf: 5400, k10: '40분 미만', half: '1:30 미만' },
-      { id: 'diamond', name: '다이아', badgeCls: 'bg-sky-500/20 text-sky-300 border-sky-500/40', max10k: 2700, maxHalf: 6000, k10: '40 ~ 45분', half: '1:30 ~ 1:40' },
-      { id: 'platinum', name: '플래티넘', badgeCls: 'bg-teal-500/20 text-teal-300 border-teal-500/40', max10k: 3000, maxHalf: 6600, k10: '45 ~ 50분', half: '1:40 ~ 1:50' },
-      { id: 'gold', name: '골드', badgeCls: 'bg-amber-500/20 text-amber-300 border-amber-500/40', max10k: 3300, maxHalf: 7200, k10: '50 ~ 55분', half: '1:50 ~ 2:00' },
-      { id: 'silver', name: '실버', badgeCls: 'bg-slate-400/20 text-slate-200 border-slate-400/40', max10k: 3600, maxHalf: 8100, k10: '55 ~ 60분', half: '2:00 ~ 2:15' },
-      { id: 'bronze', name: '브론즈', badgeCls: 'bg-orange-500/20 text-orange-300 border-orange-500/40', max10k: 4200, maxHalf: 9000, k10: '60 ~ 70분', half: '2:15 ~ 2:30' },
-      { id: 'iron', name: '아이언', badgeCls: 'bg-slate-700/60 text-slate-300 border-slate-600', max10k: Infinity, maxHalf: Infinity, k10: '70분 이상', half: '2:30 이상' }
-    ];
-
-    function getTierIndexBy10k(sec) {
-      if (sec === null) return null;
-      return TIERS.findIndex(t => sec < t.max10k);
-    }
-
-    function getTierIndexByHalf(sec) {
-      if (sec === null) return null;
-      return TIERS.findIndex(t => sec < t.maxHalf);
-    }
-
-    function getMemberTierInfo(m, mode) {
-      const i10 = getTierIndexBy10k(parseRecordSec(m.k10));
-      const iH = getTierIndexByHalf(parseRecordSec(m.half));
-      if (mode === '10k') return i10 !== null ? { idx: i10, rec: m.k10 } : null;
-      if (mode === 'half') return iH !== null ? { idx: iH, rec: m.half } : null;
-      if (i10 !== null && iH !== null) {
-        return iH <= i10 ? { idx: iH, rec: `하프 ${m.half}` } : { idx: i10, rec: `10K ${m.k10}` };
-      }
-      if (iH !== null) return { idx: iH, rec: `하프 ${m.half}` };
-      if (i10 !== null) return { idx: i10, rec: `10K ${m.k10}` };
-      return null;
-    }
-
-    function setTierMode(mode) {
-      tierMode = mode;
-      ['best', '10k', 'half'].forEach(k => {
-        const el = document.getElementById('tmode-' + k);
-        el.className = k === mode
-          ? 'px-2.5 py-1 rounded-full font-bold cursor-pointer transition bg-lime-400 text-slate-950'
-          : 'px-2.5 py-1 rounded-full font-semibold cursor-pointer transition text-slate-400 hover:text-white';
-      });
-      updatePace();
-    }
-
-    function renderTierTable() {
-      document.getElementById('tier-table-body').innerHTML = TIERS.map((t, idx) => {
-        const tierMembers = members
-          .map(m => ({ name: m.name, info: getMemberTierInfo(m, tierMode) }))
-          .filter(x => x.info && x.info.idx === idx);
-
-        const memberHtml = tierMembers.length > 0
-          ? `<div class="flex flex-wrap gap-1.5">${tierMembers.map(x =>
-              `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-slate-950 border border-slate-700 text-slate-200">
-                <strong class="text-white">${x.name}</strong>
-                <span class="text-slate-400 font-mono">${x.info.rec}</span>
-              </span>`
-            ).join('')}</div>`
-          : '<span class="text-slate-600">-</span>';
-
-        return `
-          <tr class="hover:bg-slate-800/30 transition">
-            <td class="py-3 pr-3 whitespace-nowrap">
-              <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border font-bold ${t.badgeCls}">
-                ${t.name}
-              </span>
-            </td>
-            <td class="py-3 px-3 font-mono whitespace-nowrap text-white">${t.k10}</td>
-            <td class="py-3 px-3 font-mono whitespace-nowrap text-slate-300">${t.half}</td>
-            <td class="py-3 pl-3 min-w-[180px]">${memberHtml}</td>
-          </tr>
-        `;
-      }).join('');
-    }
-
     function renderMembers() {
-      document.getElementById('members-table-body').innerHTML = members.map((m, idx) => {
-        const best = getMemberTierInfo(m, 'best');
-        const tierBadge = best
-          ? `<span class="px-2 py-0.5 rounded-full border font-bold ${TIERS[best.idx].badgeCls}">${TIERS[best.idx].name}</span>`
-          : '<span class="text-slate-600">미측정</span>';
-        return `
-          <tr class="hover:bg-slate-800/30 transition">
-            <td class="py-3.5 px-4 font-bold text-white whitespace-nowrap">${m.name}</td>
-            <td class="py-3.5 px-4 whitespace-nowrap">${tierBadge}</td>
-            <td class="py-3.5 px-4 font-mono whitespace-nowrap ${m.k10 ? 'text-lime-300 font-semibold' : 'text-slate-600'}">${m.k10 || '-'}</td>
-            <td class="py-3.5 px-4 font-mono whitespace-nowrap ${m.half ? 'text-sky-300 font-semibold' : 'text-slate-600'}">${m.half || '-'}</td>
-            <td class="py-3.5 px-4 text-slate-300 min-w-[160px]">${m.shoes || '<span class="text-slate-600">미입력</span>'}</td>
-            <td class="py-3.5 px-4 text-right whitespace-nowrap">
-              <button type="button" onclick="openMemberModal(${idx})"
-                class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold cursor-pointer">수정</button>
-            </td>
-          </tr>
-        `;
-      }).join('');
+      document.getElementById('members-table-body').innerHTML = members.map((m, idx) => `
+        <tr class="hover:bg-slate-800/30 transition">
+          <td class="py-3.5 px-4 font-bold text-white whitespace-nowrap">${m.name}</td>
+          <td class="py-3.5 px-4 font-mono whitespace-nowrap ${m.k10 ? 'text-lime-300 font-semibold' : 'text-slate-600'}">${m.k10 || '-'}</td>
+          <td class="py-3.5 px-4 font-mono whitespace-nowrap ${m.half ? 'text-sky-300 font-semibold' : 'text-slate-600'}">${m.half || '-'}</td>
+          <td class="py-3.5 px-4 font-mono whitespace-nowrap ${m.full ? 'text-amber-300 font-semibold' : 'text-slate-600'}">${m.full || '-'}</td>
+          <td class="py-3.5 px-4 text-slate-300 min-w-[160px]">${m.shoes || '<span class="text-slate-600">미입력</span>'}</td>
+          <td class="py-3.5 px-4 text-right whitespace-nowrap">
+            <button type="button" onclick="openMemberModal(${idx})"
+              class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold cursor-pointer">수정</button>
+          </td>
+        </tr>
+      `).join('');
     }
 
     function openMemberModal(idx) {
       editingIndex = idx;
       const isNew = idx === -1;
-      const m = isNew ? { name: '', k10: '', half: '', shoes: '' } : members[idx];
+      const m = isNew ? { name: '', k10: '', half: '', full: '', shoes: '' } : members[idx];
       document.getElementById('modal-title').textContent = isNew ? '새 회원 추가' : `${m.name} 기록 수정`;
       document.getElementById('m-name').value = m.name;
       document.getElementById('m-10k').value = m.k10 || '';
       document.getElementById('m-half').value = m.half || '';
+      document.getElementById('m-full').value = m.full || '';
       document.getElementById('m-shoes').value = m.shoes || '';
       document.getElementById('member-modal').classList.remove('hidden');
     }
@@ -1329,6 +1214,7 @@
         name,
         k10: document.getElementById('m-10k').value.trim(),
         half: document.getElementById('m-half').value.trim(),
+        full: document.getElementById('m-full').value.trim(),
         shoes: document.getElementById('m-shoes').value.trim()
       };
 
@@ -1344,10 +1230,9 @@
           });
           const data = await res.json();
           if (data && Array.isArray(data.members)) {
-            members = data.members.map(m => ({ ...m, k10: normalizeK10(m.k10) }));
+            members = data.members.map(m => ({ full: '', ...m, k10: normalizeK10(m.k10) }));
             persistMembers();
             renderMembers();
-            updatePace();
           } else {
             await fetchMembersFromSheet();
           }
@@ -1365,7 +1250,6 @@
       else members[editingIndex] = entry;
       persistMembers();
       renderMembers();
-      updatePace();
       closeMemberModal();
     }
 
@@ -1374,7 +1258,6 @@
       members = JSON.parse(JSON.stringify(DEFAULT_MEMBERS));
       persistMembers();
       renderMembers();
-      updatePace();
     }
 
     function updatePace() {
@@ -1393,8 +1276,6 @@
       if (secPerKm >= 410) grp.textContent = '추천: 그린 그룹 (입문)';
       else if (secPerKm >= 350) grp.textContent = '추천: 옐로 그룹 (베이직)';
       else grp.textContent = '추천: 블루/레드 그룹 (중상급)';
-
-      renderTierTable();
     }
 
     function updateTargetPace() {
@@ -1413,7 +1294,31 @@
     // =========================================================================
     // 1. 상암 월드컵공원 실시간 날씨 & 복장 추천 (Open-Meteo 무료 API)
     // =========================================================================
+    function updateTodayWeatherHeader() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = now.getMonth() + 1;
+      const d = now.getDate();
+      const dayIdx = now.getDay();
+      const dayNames = ['일', '월', '화', '수', '목', '금', '토'];
+      const dayKo = dayNames[dayIdx];
+
+      const dateStr = `${y}.${String(m).padStart(2, '0')}.${String(d).padStart(2, '0')} (${dayKo})`;
+      document.getElementById('w-date').textContent = dateStr;
+
+      let runLabel = '';
+      if (dayIdx === 2) {
+        runLabel = '화요 퇴근 정기런';
+      } else if (dayIdx === 0 || dayIdx === 6) {
+        runLabel = `${dayKo}요 주말런`;
+      } else {
+        runLabel = `${dayKo}요 퇴근런`;
+      }
+      document.getElementById('w-outfit-title').textContent = `오늘(${m}/${d} ${dayKo}) ${runLabel} 추천 복장`;
+    }
+
     async function loadSangamWeather() {
+      updateTodayWeatherHeader();
       const url = 'https://api.open-meteo.com/v1/forecast?latitude=37.5683&longitude=126.8973&current=temperature_2m,apparent_temperature,precipitation,weather_code,wind_speed_10m&timezone=Asia%2FSeoul&forecast_days=1';
       try {
         const res = await fetch(url);
@@ -1721,12 +1626,12 @@
 
     selectCourse('green');
     setCalcMode('pace');
-    setTierMode('best');
     loadSangamWeather();
     renderPledges();
     renderRaces();
     renderAttendance();
     renderMembers();
+    updatePace();
     updateTargetPace();
     if (SHEET_API_URL) fetchMembersFromSheet();
   </script>
