@@ -1169,6 +1169,8 @@
     function normalizeK10(str) {
       if (!str) return '';
       const clean = str.trim();
+      const leadZero = clean.match(/^00:(\d{2}:\d{2})$/);
+      if (leadZero) return leadZero[1];
       const m = clean.match(/^(\d{2,3}):(\d{2}):00$/);
       if (m && parseInt(m[1], 10) >= 20) return `${m[1]}:${m[2]}`;
       return clean;
