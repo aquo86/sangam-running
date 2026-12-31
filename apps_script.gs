@@ -151,7 +151,7 @@ function parseStravaDate(raw) {
   if (lower.indexOf('today') >= 0 || s.indexOf('오늘') >= 0 || lower.indexOf('ago') >= 0) {
     return getTodayKST();
   }
-  if (lower.indexOf('yesterday') >= 0 || s.indexOf('어제') >= 0) {
+  if (lower.indexOf('yesterday') >= 0 || s.includes('어제')) {
     const yest = new Date(Date.now() - 24 * 60 * 60 * 1000);
     return Utilities.formatDate(yest, 'Asia/Seoul', 'yyyy-MM-dd');
   }
@@ -163,7 +163,9 @@ function parseStravaDate(raw) {
   if (kr) {
     return kr[1] + '-' + ('0' + kr[2]).slice(-2) + '-' + ('0' + kr[3]).slice(-2);
   }
-  const dt = new Date(s);
+  // e.g. "December 28, 2026 at 6:13 PM" -> strip " at ..."
+  const cleanEn = s.replace(/\s+at\s+.*$/i, '').trim();
+  const dt = new Date(cleanEn);
   if (!isNaN(dt.getTime())) {
     return Utilities.formatDate(dt, 'Asia/Seoul', 'yyyy-MM-dd');
   }
@@ -174,7 +176,8 @@ function parseDistKm(raw) {
   if (typeof raw === 'number') {
     return raw > 200 ? Math.round((raw / 1000) * 10) / 10 : Math.round(raw * 10) / 10;
   }
-  const s = String(raw || '').replace(/,/g, '').trim();
+  // Strip HTML tags like "6.41 <abbr class='unit'>km</abbr>"
+  const s = String(raw || '').replace(/<[^>]+>/g, ' ').replace(/,/g, '').replace(/\s+/g, ' ').trim();
   const kmM = s.match(/(\d+(?:\.\d+)?)\s*km/i);
   if (kmM) return Math.round(parseFloat(kmM[1]) * 10) / 10;
   const miM = s.match(/(\d+(?:\.\d+)?)\s*mi/i);
@@ -182,13 +185,54 @@ function parseDistKm(raw) {
   return 0;
 }
 
-function unescapeHtmlEntities(str) {
-  return String(str || '')
-    .replace(/&quot;/g, '"')
-    .replace(/&#39;/g, "'")
-    .replace(/&amp;/g, '&')
-    .replace(/&lt;/g, '<')
-    .replace(/&gt;/g, '>');
+function extractEntryFromFeed(item, nameMap) {
+  const act = item.activity || item;
+  const typeStr = String(
+    act.type || act.sport_type || act.sportType || item.activityType || ''
+  ).toLowerCase();
+  if (typeStr && typeStr.indexOf('run') < 0 && typeStr.indexOf('달리기') < 0) {
+    return null;
+  }
+
+  const rawName = String(
+    (act.athlete && (act.athlete.athleteName || act.athlete.name)) ||
+    (item.athlete && (item.athlete.athleteName || item.athlete.name)) ||
+    act.athleteName ||
+    item.athleteName || ''
+  ).trim();
+
+  let rawDist = act.distance || act.distanceText || item.distance || '';
+  const stats = act.stats || item.stats || [];
+  if (Array.isArray(stats)) {
+    for (let i = 0; i < stats.length; i++) {
+      const k = String(stats[i].key || '').toLowerCase();
+      if (k.indexOf('distance') >= 0 || k === 'stat_one') {
+        const candidate = stats[i].value || '';
+        if (parseDistKm(candidate) > 0) {
+          rawDist = candidate;
+          break;
+        }
+      }
+    }
+  }
+  const km = parseDistKm(rawDist);
+
+  const rawDate =
+    act.startDateLocal ||
+    act.start_date_local ||
+    act.startDate ||
+    (act.timeAndLocation && act.timeAndLocation.displayDate) ||
+    (item.timeAndLocation && item.timeAndLocation.displayDate) ||
+    item.displayDate ||
+    item.startDate || '';
+
+  const date = parseStravaDate(rawDate);
+  const idVal = act.id || item.id || (date + '_' + rawName + '_' + km);
+  const id = 'strava_' + String(idVal);
+
+  if (!rawName || km <= 0) return null;
+  const mappedName = nameMap[rawName.toLowerCase()] || rawName;
+  return { id: id, date: date, name: mappedName, km: km };
 }
 
 function fetchStravaClubRuns() {
@@ -204,70 +248,54 @@ function fetchStravaClubRuns() {
     ? cookie.trim()
     : '_strava4_session=' + cookie.trim();
 
-  const url = 'https://www.strava.com/clubs/' + encodeURIComponent(clubId) + '/recent_activity';
-  const res = UrlFetchApp.fetch(url, {
+  // Strava club feed JSON endpoint (same endpoint used by /dashboard?club_id=...&feed_type=club)
+  const feedUrl = 'https://www.strava.com/dashboard/feed?feed_type=club&club_id=' +
+    encodeURIComponent(clubId) + '&num_entries=50';
+
+  const res = UrlFetchApp.fetch(feedUrl, {
     method: 'get',
     followRedirects: true,
     muteHttpExceptions: true,
     headers: {
       Cookie: cookieHeader,
+      Accept: 'application/json, text/javascript, */*; q=0.01',
+      'X-Requested-With': 'XMLHttpRequest',
+      Referer: 'https://www.strava.com/dashboard?club_id=' + encodeURIComponent(clubId) + '&feed_type=club',
       'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
       'Accept-Language': 'ko-KR,ko;q=0.9,en-US;q=0.8,en;q=0.7'
     }
   });
 
   const code = res.getResponseCode();
-  const html = res.getContentText();
-  if (code === 401 || code === 403 || (html.indexOf('Log In to Strava') >= 0 && html.indexOf('data-react-props') < 0)) {
-    throw new Error('스트라바 세션 쿠키가 만료되었거나 올바르지 않습니다. PC 크롬에서 _strava4_session을 다시 복사해 저장해 주세요.');
+  const bodyText = res.getContentText();
+
+  if (code === 401 || code === 403 || bodyText.indexOf('Log In to Strava') >= 0) {
+    throw new Error('스트라바 세션 쿠키가 만료되었거나 올바르지 않습니다. _strava4_session을 다시 복사해 저장해 주세요.');
   }
   if (code < 200 || code >= 300) {
-    throw new Error('스트라바 클럽 페이지 조회 실패 (HTTP ' + code + ')');
+    throw new Error('스트라바 피드 조회 실패 (HTTP ' + code + ')');
   }
 
   const found = [];
-  const reactRegex = /data-react-props="([^"]+)"/g;
-  let m;
-  while ((m = reactRegex.exec(html)) !== null) {
-    try {
-      const obj = JSON.parse(unescapeHtmlEntities(m[1]));
-      const entries = obj.entries || obj.activities || obj.clubActivities || obj.feedEntries || [];
-      if (!Array.isArray(entries)) continue;
-      entries.forEach(item => {
-        const act = item.activity || item;
-        const typeStr = String(act.type || act.sport_type || act.sportType || '').toLowerCase();
-        if (typeStr && typeStr.indexOf('run') < 0 && typeStr.indexOf('달리기') < 0) return;
-
-        const rawName = String(
-          (act.athlete && (act.athlete.athleteName || act.athlete.name)) ||
-          (item.athlete && item.athlete.name) ||
-          act.athleteName || ''
-        ).trim();
-
-        let rawDist = act.distance || act.distanceText || '';
-        if (Array.isArray(act.stats)) {
-          for (let i = 0; i < act.stats.length; i++) {
-            if (String(act.stats[i].key || '').indexOf('distance') >= 0) {
-              rawDist = act.stats[i].value;
-              break;
-            }
-          }
-        }
-        const km = parseDistKm(rawDist);
-        const rawDate = act.startDateLocal || act.start_date_local || act.startDate ||
-          (act.timeAndLocation && act.timeAndLocation.displayDate) || item.displayDate || '';
-        const date = parseStravaDate(rawDate);
-        const id = 'strava_' + String(act.id || item.id || (date + '_' + rawName + '_' + km));
-
-        if (rawName && km > 0) {
-          const mappedName = nameMap[rawName.toLowerCase()] || rawName;
-          found.push({ id: id, date: date, name: mappedName, km: km });
-        }
-      });
-    } catch (err) {
-      // ignore non-activity react props
-    }
+  let data;
+  try {
+    data = JSON.parse(bodyText);
+  } catch (e) {
+    throw new Error('스트라바 JSON 응답 파싱 실패 (앞부분: ' + bodyText.slice(0, 120) + ')');
   }
+
+  const entries = data.entries || [];
+  entries.forEach(entry => {
+    if (entry.entity === 'GroupActivity' && Array.isArray(entry.rowData && entry.rowData.activities)) {
+      entry.rowData.activities.forEach(sub => {
+        const parsed = extractEntryFromFeed(sub, nameMap);
+        if (parsed) found.push(parsed);
+      });
+    } else {
+      const parsed = extractEntryFromFeed(entry, nameMap);
+      if (parsed) found.push(parsed);
+    }
+  });
 
   return found;
 }
