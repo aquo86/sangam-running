@@ -185,7 +185,7 @@ function parseDistKm(raw) {
   return 0;
 }
 
-function extractEntryFromFeed(item, nameMap, parentDate) {
+function extractEntryFromFeed(item, nameMap, parentDate, allowedMembersSet) {
   const act = item.activity || item;
   const typeStr = String(
     act.type || act.sport_type || act.sportType || act.activity_type || item.activityType || ''
@@ -208,6 +208,30 @@ function extractEntryFromFeed(item, nameMap, parentDate) {
     item.athleteName ||
     item.athlete_name || ''
   ).trim();
+
+  if (!rawName) return null;
+  const mappedName = nameMap[rawName.toLowerCase()] || rawName;
+
+  // 우리 회원명단에 등록된 회원만 포함 (팔로잉 중인 외부인 제외)
+  if (allowedMembersSet && !allowedMembersSet[mappedName]) {
+    return null;
+  }
+
+  // 한중현: 애플워치(Apple Watch) 기록 제외, 가민 기록만 포함
+  if (mappedName === '한중현') {
+    const deviceInfo = String(
+      act.deviceName ||
+      act.device_name ||
+      item.deviceName ||
+      item.device_name ||
+      (act.timeAndLocation && JSON.stringify(act.timeAndLocation)) ||
+      ''
+    ).toLowerCase();
+    const rawBlob = (deviceInfo + ' ' + JSON.stringify(act).slice(0, 1200)).toLowerCase();
+    if (rawBlob.indexOf('apple watch') >= 0 || rawBlob.indexOf('애플 워치') >= 0 || rawBlob.indexOf('애플워치') >= 0) {
+      return null;
+    }
+  }
 
   let rawDist = act.distance || act.distanceText || item.distance || item.distanceText || '';
   const stats = act.stats || item.stats || [];
@@ -238,35 +262,19 @@ function extractEntryFromFeed(item, nameMap, parentDate) {
     parentDate || '';
 
   const date = parseStravaDate(rawDate);
-  const idVal = act.id || act.entity_id || item.id || item.entity_id || (date + '_' + rawName + '_' + km);
+  const idVal = act.id || act.entity_id || item.id || item.entity_id || (date + '_' + mappedName + '_' + km);
   const id = 'strava_' + String(idVal);
 
-  if (!rawName || km <= 0) return null;
-  const mappedName = nameMap[rawName.toLowerCase()] || rawName;
+  if (km <= 0) return null;
   return { id: id, date: date, name: mappedName, km: km };
 }
 
-function fetchStravaClubRuns() {
-  const props = PropertiesService.getScriptProperties();
-  const clubId = props.getProperty('STRAVA_CLUB_ID') || '';
-  const cookie = props.getProperty('STRAVA_COOKIE') || '';
-  const nameMap = parseNameMap(props.getProperty('STRAVA_NAME_MAP') || '');
-
-  if (!clubId) throw new Error('스트라바 클럽 URL 또는 ID를 먼저 설정해 주세요.');
-  if (!cookie) throw new Error('스트라바 세션 쿠키(_strava4_session)를 먼저 설정해 주세요.');
-
-  const cookieHeader = cookie.indexOf('_strava4_session=') >= 0
-    ? cookie.trim()
-    : '_strava4_session=' + cookie.trim();
-
-  const found = [];
-  const currentMonth = getCurrentMonthKST();
+function fetchFeedPages(baseFeedUrl, refererUrl, cookieHeader, nameMap, allowedMembersSet, currentMonth) {
+  const collected = [];
   let beforeCursor = '';
 
-  // Paginate up to 4 pages (~200 activities) so early-month runs are never cut off
   for (let page = 0; page < 4; page++) {
-    let feedUrl = 'https://www.strava.com/dashboard/feed?feed_type=club&club_id=' +
-      encodeURIComponent(clubId) + '&num_entries=50';
+    let feedUrl = baseFeedUrl + '&num_entries=50';
     if (beforeCursor) {
       feedUrl += '&before=' + encodeURIComponent(beforeCursor);
     }
@@ -279,7 +287,7 @@ function fetchStravaClubRuns() {
         Cookie: cookieHeader,
         Accept: 'application/json, text/javascript, */*; q=0.01',
         'X-Requested-With': 'XMLHttpRequest',
-        Referer: 'https://www.strava.com/dashboard?club_id=' + encodeURIComponent(clubId) + '&feed_type=club',
+        Referer: refererUrl,
         'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
         'Accept-Language': 'ko-KR,ko;q=0.9,en-US;q=0.8,en;q=0.7'
       }
@@ -313,16 +321,16 @@ function fetchStravaClubRuns() {
         entry.displayDate || '';
       if (entry.entity === 'GroupActivity' && Array.isArray(entry.rowData && entry.rowData.activities)) {
         entry.rowData.activities.forEach(sub => {
-          const parsed = extractEntryFromFeed(sub, nameMap, parentDate);
+          const parsed = extractEntryFromFeed(sub, nameMap, parentDate, allowedMembersSet);
           if (parsed) {
-            found.push(parsed);
+            collected.push(parsed);
             if (parsed.date < oldestDateOnPage) oldestDateOnPage = parsed.date;
           }
         });
       } else {
-        const parsed = extractEntryFromFeed(entry, nameMap, parentDate);
+        const parsed = extractEntryFromFeed(entry, nameMap, parentDate, allowedMembersSet);
         if (parsed) {
-          found.push(parsed);
+          collected.push(parsed);
           if (parsed.date < oldestDateOnPage) oldestDateOnPage = parsed.date;
         }
       }
@@ -336,7 +344,48 @@ function fetchStravaClubRuns() {
     beforeCursor = String(nextCursor);
   }
 
-  return found;
+  return collected;
+}
+
+function fetchStravaClubRuns() {
+  const props = PropertiesService.getScriptProperties();
+  const clubId = props.getProperty('STRAVA_CLUB_ID') || '';
+  const cookie = props.getProperty('STRAVA_COOKIE') || '';
+  const nameMap = parseNameMap(props.getProperty('STRAVA_NAME_MAP') || '');
+
+  if (!clubId) throw new Error('스트라바 클럽 URL 또는 ID를 먼저 설정해 주세요.');
+  if (!cookie) throw new Error('스트라바 세션 쿠키(_strava4_session)를 먼저 설정해 주세요.');
+
+  const cookieHeader = cookie.indexOf('_strava4_session=') >= 0
+    ? cookie.trim()
+    : '_strava4_session=' + cookie.trim();
+
+  // 우리 회원명단에 등록된 회원 Set 생성
+  const allowedMembersSet = {};
+  readMembers(getMembersSheet()).forEach(m => {
+    if (m.name) allowedMembersSet[m.name] = true;
+  });
+
+  const currentMonth = getCurrentMonthKST();
+  const clubBaseUrl = 'https://www.strava.com/dashboard/feed?feed_type=club&club_id=' + encodeURIComponent(clubId);
+  const clubReferer = 'https://www.strava.com/dashboard?club_id=' + encodeURIComponent(clubId) + '&feed_type=club';
+  const followingBaseUrl = 'https://www.strava.com/dashboard/feed?feed_type=following';
+  const followingReferer = 'https://www.strava.com/dashboard?feed_type=following';
+
+  // 1) 클럽 피드 + 2) 팔로잉 피드 병합 (팔로워만 공개 회원 기록 포함)
+  const clubRuns = fetchFeedPages(clubBaseUrl, clubReferer, cookieHeader, nameMap, allowedMembersSet, currentMonth);
+  const followingRuns = fetchFeedPages(followingBaseUrl, followingReferer, cookieHeader, nameMap, allowedMembersSet, currentMonth);
+
+  const seen = {};
+  const merged = [];
+  clubRuns.concat(followingRuns).forEach(r => {
+    if (!seen[r.id]) {
+      seen[r.id] = true;
+      merged.push(r);
+    }
+  });
+
+  return merged;
 }
 
 function appendActivitiesUnique(list) {
