@@ -248,54 +248,78 @@ function fetchStravaClubRuns() {
     ? cookie.trim()
     : '_strava4_session=' + cookie.trim();
 
-  // Strava club feed JSON endpoint (same endpoint used by /dashboard?club_id=...&feed_type=club)
-  const feedUrl = 'https://www.strava.com/dashboard/feed?feed_type=club&club_id=' +
-    encodeURIComponent(clubId) + '&num_entries=50';
-
-  const res = UrlFetchApp.fetch(feedUrl, {
-    method: 'get',
-    followRedirects: true,
-    muteHttpExceptions: true,
-    headers: {
-      Cookie: cookieHeader,
-      Accept: 'application/json, text/javascript, */*; q=0.01',
-      'X-Requested-With': 'XMLHttpRequest',
-      Referer: 'https://www.strava.com/dashboard?club_id=' + encodeURIComponent(clubId) + '&feed_type=club',
-      'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
-      'Accept-Language': 'ko-KR,ko;q=0.9,en-US;q=0.8,en;q=0.7'
-    }
-  });
-
-  const code = res.getResponseCode();
-  const bodyText = res.getContentText();
-
-  if (code === 401 || code === 403 || bodyText.indexOf('Log In to Strava') >= 0) {
-    throw new Error('스트라바 세션 쿠키가 만료되었거나 올바르지 않습니다. _strava4_session을 다시 복사해 저장해 주세요.');
-  }
-  if (code < 200 || code >= 300) {
-    throw new Error('스트라바 피드 조회 실패 (HTTP ' + code + ')');
-  }
-
   const found = [];
-  let data;
-  try {
-    data = JSON.parse(bodyText);
-  } catch (e) {
-    throw new Error('스트라바 JSON 응답 파싱 실패 (앞부분: ' + bodyText.slice(0, 120) + ')');
-  }
+  const currentMonth = getCurrentMonthKST();
+  let beforeCursor = '';
 
-  const entries = data.entries || [];
-  entries.forEach(entry => {
-    if (entry.entity === 'GroupActivity' && Array.isArray(entry.rowData && entry.rowData.activities)) {
-      entry.rowData.activities.forEach(sub => {
-        const parsed = extractEntryFromFeed(sub, nameMap);
-        if (parsed) found.push(parsed);
-      });
-    } else {
-      const parsed = extractEntryFromFeed(entry, nameMap);
-      if (parsed) found.push(parsed);
+  // Paginate up to 4 pages (~200 activities) so early-month runs are never cut off
+  for (let page = 0; page < 4; page++) {
+    let feedUrl = 'https://www.strava.com/dashboard/feed?feed_type=club&club_id=' +
+      encodeURIComponent(clubId) + '&num_entries=50';
+    if (beforeCursor) {
+      feedUrl += '&before=' + encodeURIComponent(beforeCursor);
     }
-  });
+
+    const res = UrlFetchApp.fetch(feedUrl, {
+      method: 'get',
+      followRedirects: true,
+      muteHttpExceptions: true,
+      headers: {
+        Cookie: cookieHeader,
+        Accept: 'application/json, text/javascript, */*; q=0.01',
+        'X-Requested-With': 'XMLHttpRequest',
+        Referer: 'https://www.strava.com/dashboard?club_id=' + encodeURIComponent(clubId) + '&feed_type=club',
+        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
+        'Accept-Language': 'ko-KR,ko;q=0.9,en-US;q=0.8,en;q=0.7'
+      }
+    });
+
+    const code = res.getResponseCode();
+    const bodyText = res.getContentText();
+
+    if (code === 401 || code === 403 || bodyText.indexOf('Log In to Strava') >= 0) {
+      throw new Error('스트라바 세션 쿠키가 만료되었거나 올바르지 않습니다. _strava4_session을 다시 복사해 저장해 주세요.');
+    }
+    if (code < 200 || code >= 300) {
+      throw new Error('스트라바 피드 조회 실패 (HTTP ' + code + ')');
+    }
+
+    let data;
+    try {
+      data = JSON.parse(bodyText);
+    } catch (e) {
+      throw new Error('스트라바 JSON 응답 파싱 실패 (앞부분: ' + bodyText.slice(0, 120) + ')');
+    }
+
+    const entries = data.entries || [];
+    if (entries.length === 0) break;
+
+    let oldestDateOnPage = '9999-99-99';
+    entries.forEach(entry => {
+      if (entry.entity === 'GroupActivity' && Array.isArray(entry.rowData && entry.rowData.activities)) {
+        entry.rowData.activities.forEach(sub => {
+          const parsed = extractEntryFromFeed(sub, nameMap);
+          if (parsed) {
+            found.push(parsed);
+            if (parsed.date < oldestDateOnPage) oldestDateOnPage = parsed.date;
+          }
+        });
+      } else {
+        const parsed = extractEntryFromFeed(entry, nameMap);
+        if (parsed) {
+          found.push(parsed);
+          if (parsed.date < oldestDateOnPage) oldestDateOnPage = parsed.date;
+        }
+      }
+    });
+
+    const lastEntry = entries[entries.length - 1];
+    const nextCursor = (lastEntry && lastEntry.cursorData && lastEntry.cursorData.updated_at) || '';
+    if (!nextCursor || nextCursor === beforeCursor || oldestDateOnPage < currentMonth + '-01') {
+      break;
+    }
+    beforeCursor = String(nextCursor);
+  }
 
   return found;
 }
