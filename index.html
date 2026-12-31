@@ -423,10 +423,13 @@
       <div class="rounded-2xl bg-slate-900 border border-slate-800 overflow-hidden">
         <div class="px-5 py-3.5 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2">
           <div>
-            <div class="text-sm font-bold text-white">화요 정기런 출석 체크 &amp; 월간 거리 (km)</div>
-            <div class="text-xs text-slate-400">주차 버튼을 눌러 출석 체크하면 지원금과 랭킹이 즉시 계산됩니다.</div>
+            <div class="text-sm font-bold text-white">화요 정기런 출석 체크 &amp; 월간 거리 (자동 집계)</div>
+            <div id="att-sync-info" class="text-xs text-slate-400">월간 거리는 구글 시트(Strava 연동)에서 자동 합산됩니다.</div>
           </div>
-          <button type="button" onclick="resetAttendance()" class="text-xs text-slate-400 hover:text-lime-300 underline cursor-pointer">이번 달 초기화</button>
+          <div class="flex items-center gap-3 text-xs">
+            <button type="button" onclick="fetchMembersFromSheet()" class="text-lime-400 hover:text-lime-300 font-semibold cursor-pointer">↻ 시트 새로고침</button>
+            <button type="button" onclick="resetAttendance()" class="text-slate-400 hover:text-lime-300 underline cursor-pointer">출석 초기화</button>
+          </div>
         </div>
         <div class="overflow-x-auto">
           <table class="w-full text-left text-xs border-collapse">
@@ -438,7 +441,7 @@
                 <th class="py-3 px-3 font-semibold text-center">3주차</th>
                 <th class="py-3 px-3 font-semibold text-center">4주차</th>
                 <th class="py-3 px-3 font-semibold">지원금 (5만원)</th>
-                <th class="py-3 px-4 font-semibold text-right">월간 거리 (km)</th>
+                <th class="py-3 px-4 font-semibold text-right">이번 달 거리</th>
               </tr>
             </thead>
             <tbody id="attendance-table-body" class="divide-y divide-slate-800/80"></tbody>
@@ -1158,7 +1161,9 @@
         if (data && Array.isArray(data.members)) {
           members = data.members.map(m => ({ full: '', ...m, k10: normalizeK10(m.k10) }));
           persistMembers();
+          applySheetAttendanceAndKm(data);
           renderMembers();
+          renderAttendance();
           statusEl.innerHTML = '<span class="text-lime-400 font-semibold">● 구글 시트 실시간 연동됨</span> (수정 시 전 회원에게 즉시 반영)';
         }
       } catch (err) {
@@ -1485,11 +1490,57 @@
       return attState.records[name];
     }
 
+    let currentSyncMonth = '';
+    let lastStravaSync = '';
+
+    function applySheetAttendanceAndKm(data) {
+      if (data.month) currentSyncMonth = data.month;
+      if (data.lastSync) lastStravaSync = data.lastSync;
+
+      if (data.attendance) {
+        if (data.attendance.cap) attState.cap = data.attendance.cap;
+        const wkMap = data.attendance.weeks || {};
+        Object.keys(wkMap).forEach(name => {
+          const rec = ensureAttRecord(name);
+          rec.weeks = wkMap[name];
+        });
+      }
+
+      if (data.monthlyKm) {
+        members.forEach(m => {
+          const rec = ensureAttRecord(m.name);
+          rec.km = typeof data.monthlyKm[m.name] === 'number' ? data.monthlyKm[m.name] : 0;
+        });
+      }
+      saveAttState();
+    }
+
+    async function syncAttendanceToSheet() {
+      if (!SHEET_API_URL) return;
+      const weeksPayload = {};
+      members.forEach(m => {
+        weeksPayload[m.name] = ensureAttRecord(m.name).weeks;
+      });
+      try {
+        await fetch(SHEET_API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'saveAttendance',
+            month: currentSyncMonth || undefined,
+            cap: attState.cap,
+            weeks: weeksPayload
+          })
+        });
+      } catch (e) {}
+    }
+
     function updateSubsidyCap() {
       const val = parseInt(document.getElementById('sub-total-cap').value, 10);
       attState.cap = isNaN(val) || val < 1 ? 10 : val;
       saveAttState();
       renderAttendance();
+      syncAttendanceToSheet();
     }
 
     function toggleAttendWeek(name, wIdx) {
@@ -1497,22 +1548,17 @@
       rec.weeks[wIdx] = !rec.weeks[wIdx];
       saveAttState();
       renderAttendance();
-    }
-
-    function updateMemberKm(name, val) {
-      const rec = ensureAttRecord(name);
-      rec.km = Math.max(0, parseFloat(val) || 0);
-      saveAttState();
-      renderRanking();
+      syncAttendanceToSheet();
     }
 
     function resetAttendance() {
-      if (!confirm('이번 달 출석 체크와 월간 거리를 모두 0으로 초기화할까요?')) return;
+      if (!confirm('이번 달 출석 체크를 모두 초기화할까요? (월간 거리는 Strava 시트에서 자동 집계됩니다)')) return;
       Object.keys(attState.records).forEach(k => {
-        attState.records[k] = { weeks: [false, false, false, false], km: 0 };
+        attState.records[k].weeks = [false, false, false, false];
       });
       saveAttState();
       renderAttendance();
+      syncAttendanceToSheet();
     }
 
     function setRankMode(mode) {
@@ -1522,6 +1568,12 @@
 
     function renderAttendance() {
       document.getElementById('sub-total-cap').value = attState.cap;
+      const syncInfo = document.getElementById('att-sync-info');
+      if (syncInfo) {
+        syncInfo.innerHTML = lastStravaSync
+          ? `<span class="text-lime-400 font-semibold">● Strava 자동 연동됨</span> · 마지막 업데이트: <span class="font-mono text-slate-300">${lastStravaSync}</span>`
+          : '월간 거리는 구글 시트(Strava 자동 연동)에서 합산 표시됩니다.';
+      }
       const cap = attState.cap;
       const maxSubsidy = cap * SUBSIDY_PER_PERSON;
 
@@ -1554,9 +1606,7 @@
                 : '<span class="px-2.5 py-1 rounded-full bg-slate-800 text-slate-400">미참여 (0원)</span>'}
             </td>
             <td class="py-3 px-4 text-right whitespace-nowrap">
-              <input type="number" step="0.5" min="0" value="${rec.km}" onchange="updateMemberKm('${m.name}', this.value)"
-                class="w-20 rounded-lg bg-slate-950 border border-slate-700 px-2 py-1 text-right text-white font-mono" />
-              <span class="text-slate-500 ml-1">km</span>
+              <span class="font-mono font-bold ${rec.km > 0 ? 'text-lime-300' : 'text-slate-500'}">${(rec.km || 0).toFixed(1)} km</span>
             </td>
           </tr>
         `;
