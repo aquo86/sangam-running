@@ -1,8 +1,5 @@
 // =========================================================================
-// 상암 러닝 통합 Google Apps Script
-// - 시트1: 회원명단 (이름, 10K, 하프, 풀코스, 보유 러닝화)
-// - 활동기록: finset tracker / Strava 자동 적재 (활동ID, 날짜, 이름, 거리km, 등록시각)
-// - 출석현황: 화요 정기런 출석 & 정원 (월, 이름, 1주차, 2주차, 3주차, 4주차)
+// 상암 러닝 통합 Google Apps Script (회원명단 + 출석/지원금 + Strava 직접 동기화)
 // =========================================================================
 const DEFAULT_ROWS = [
   ['이름', '10K', '하프', '풀코스', '보유 러닝화'],
@@ -17,6 +14,10 @@ const DEFAULT_ROWS = [
 
 function getCurrentMonthKST() {
   return Utilities.formatDate(new Date(), 'Asia/Seoul', 'yyyy-MM');
+}
+
+function getTodayKST() {
+  return Utilities.formatDate(new Date(), 'Asia/Seoul', 'yyyy-MM-dd');
 }
 
 function getNowKST() {
@@ -111,6 +112,207 @@ function readAttendance(monthStr) {
   return { cap, weeks };
 }
 
+function getStravaConfigSafe() {
+  const props = PropertiesService.getScriptProperties();
+  return {
+    clubId: props.getProperty('STRAVA_CLUB_ID') || '',
+    hasCookie: Boolean(props.getProperty('STRAVA_COOKIE')),
+    nameMap: props.getProperty('STRAVA_NAME_MAP') || ''
+  };
+}
+
+function extractClubId(raw) {
+  const s = String(raw || '').trim();
+  if (!s) return '';
+  const m = s.match(/strava\.com\/clubs\/([^/?#]+)/i);
+  if (m) return m[1].trim();
+  return s.replace(/[^a-zA-Z0-9_-]/g, '');
+}
+
+function parseNameMap(rawText) {
+  const map = {};
+  String(rawText || '').split(/\r?\n/).forEach(line => {
+    const clean = line.trim();
+    if (!clean || clean.indexOf('#') === 0) return;
+    const parts = clean.split(/[=:]/);
+    if (parts.length >= 2) {
+      const from = parts[0].trim().toLowerCase();
+      const to = parts.slice(1).join('=').trim();
+      if (from && to) map[from] = to;
+    }
+  });
+  return map;
+}
+
+function parseStravaDate(raw) {
+  const s = String(raw || '').trim();
+  if (!s) return getTodayKST();
+  const lower = s.toLowerCase();
+  if (lower.indexOf('today') >= 0 || s.indexOf('오늘') >= 0 || lower.indexOf('ago') >= 0) {
+    return getTodayKST();
+  }
+  if (lower.indexOf('yesterday') >= 0 || s.indexOf('어제') >= 0) {
+    const yest = new Date(Date.now() - 24 * 60 * 60 * 1000);
+    return Utilities.formatDate(yest, 'Asia/Seoul', 'yyyy-MM-dd');
+  }
+  const iso = s.match(/(\d{4})[-./](\d{1,2})[-./](\d{1,2})/);
+  if (iso) {
+    return iso[1] + '-' + ('0' + iso[2]).slice(-2) + '-' + ('0' + iso[3]).slice(-2);
+  }
+  const kr = s.match(/(\d{4})년\s*(\d{1,2})월\s*(\d{1,2})일/);
+  if (kr) {
+    return kr[1] + '-' + ('0' + kr[2]).slice(-2) + '-' + ('0' + kr[3]).slice(-2);
+  }
+  const dt = new Date(s);
+  if (!isNaN(dt.getTime())) {
+    return Utilities.formatDate(dt, 'Asia/Seoul', 'yyyy-MM-dd');
+  }
+  return getTodayKST();
+}
+
+function parseDistKm(raw) {
+  if (typeof raw === 'number') {
+    return raw > 200 ? Math.round((raw / 1000) * 10) / 10 : Math.round(raw * 10) / 10;
+  }
+  const s = String(raw || '').replace(/,/g, '').trim();
+  const kmM = s.match(/(\d+(?:\.\d+)?)\s*km/i);
+  if (kmM) return Math.round(parseFloat(kmM[1]) * 10) / 10;
+  const miM = s.match(/(\d+(?:\.\d+)?)\s*mi/i);
+  if (miM) return Math.round(parseFloat(miM[1]) * 1.60934 * 10) / 10;
+  return 0;
+}
+
+function unescapeHtmlEntities(str) {
+  return String(str || '')
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'")
+    .replace(/&amp;/g, '&')
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>');
+}
+
+function fetchStravaClubRuns() {
+  const props = PropertiesService.getScriptProperties();
+  const clubId = props.getProperty('STRAVA_CLUB_ID') || '';
+  const cookie = props.getProperty('STRAVA_COOKIE') || '';
+  const nameMap = parseNameMap(props.getProperty('STRAVA_NAME_MAP') || '');
+
+  if (!clubId) throw new Error('스트라바 클럽 URL 또는 ID를 먼저 설정해 주세요.');
+  if (!cookie) throw new Error('스트라바 세션 쿠키(_strava4_session)를 먼저 설정해 주세요.');
+
+  const cookieHeader = cookie.indexOf('_strava4_session=') >= 0
+    ? cookie.trim()
+    : '_strava4_session=' + cookie.trim();
+
+  const url = 'https://www.strava.com/clubs/' + encodeURIComponent(clubId) + '/recent_activity';
+  const res = UrlFetchApp.fetch(url, {
+    method: 'get',
+    followRedirects: true,
+    muteHttpExceptions: true,
+    headers: {
+      Cookie: cookieHeader,
+      'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
+      'Accept-Language': 'ko-KR,ko;q=0.9,en-US;q=0.8,en;q=0.7'
+    }
+  });
+
+  const code = res.getResponseCode();
+  const html = res.getContentText();
+  if (code === 401 || code === 403 || (html.indexOf('Log In to Strava') >= 0 && html.indexOf('data-react-props') < 0)) {
+    throw new Error('스트라바 세션 쿠키가 만료되었거나 올바르지 않습니다. PC 크롬에서 _strava4_session을 다시 복사해 저장해 주세요.');
+  }
+  if (code < 200 || code >= 300) {
+    throw new Error('스트라바 클럽 페이지 조회 실패 (HTTP ' + code + ')');
+  }
+
+  const found = [];
+  const reactRegex = /data-react-props="([^"]+)"/g;
+  let m;
+  while ((m = reactRegex.exec(html)) !== null) {
+    try {
+      const obj = JSON.parse(unescapeHtmlEntities(m[1]));
+      const entries = obj.entries || obj.activities || obj.clubActivities || obj.feedEntries || [];
+      if (!Array.isArray(entries)) continue;
+      entries.forEach(item => {
+        const act = item.activity || item;
+        const typeStr = String(act.type || act.sport_type || act.sportType || '').toLowerCase();
+        if (typeStr && typeStr.indexOf('run') < 0 && typeStr.indexOf('달리기') < 0) return;
+
+        const rawName = String(
+          (act.athlete && (act.athlete.athleteName || act.athlete.name)) ||
+          (item.athlete && item.athlete.name) ||
+          act.athleteName || ''
+        ).trim();
+
+        let rawDist = act.distance || act.distanceText || '';
+        if (Array.isArray(act.stats)) {
+          for (let i = 0; i < act.stats.length; i++) {
+            if (String(act.stats[i].key || '').indexOf('distance') >= 0) {
+              rawDist = act.stats[i].value;
+              break;
+            }
+          }
+        }
+        const km = parseDistKm(rawDist);
+        const rawDate = act.startDateLocal || act.start_date_local || act.startDate ||
+          (act.timeAndLocation && act.timeAndLocation.displayDate) || item.displayDate || '';
+        const date = parseStravaDate(rawDate);
+        const id = 'strava_' + String(act.id || item.id || (date + '_' + rawName + '_' + km));
+
+        if (rawName && km > 0) {
+          const mappedName = nameMap[rawName.toLowerCase()] || rawName;
+          found.push({ id: id, date: date, name: mappedName, km: km });
+        }
+      });
+    } catch (err) {
+      // ignore non-activity react props
+    }
+  }
+
+  return found;
+}
+
+function appendActivitiesUnique(list) {
+  const sheet = getActivitiesSheet();
+  const existingIds = {};
+  const lastRow = sheet.getLastRow();
+  if (lastRow > 1) {
+    sheet.getRange(2, 1, lastRow - 1, 1).getDisplayValues().forEach(r => {
+      if (r[0]) existingIds[r[0].trim()] = true;
+    });
+  }
+
+  const nowStr = getNowKST();
+  const toAppend = [];
+  let skipped = 0;
+  list.forEach(item => {
+    const id = String(item.id || (item.date + '_' + item.name + '_' + item.km)).trim();
+    if (existingIds[id]) {
+      skipped += 1;
+      return;
+    }
+    existingIds[id] = true;
+    toAppend.push([
+      "'" + id,
+      "'" + String(item.date || '').trim(),
+      "'" + String(item.name || '').trim(),
+      parseFloat(item.km) || 0,
+      "'" + nowStr
+    ]);
+  });
+
+  if (toAppend.length > 0) {
+    sheet.getRange(sheet.getLastRow() + 1, 1, toAppend.length, 5).setValues(toAppend);
+  }
+  return { added: toAppend.length, skipped: skipped };
+}
+
+// 시간 트리거(12시 / 24시 등)로 자동 실행할 때 선택하는 함수
+function scheduledStravaSync() {
+  const runs = fetchStravaClubRuns();
+  return appendActivitiesUnique(runs);
+}
+
 function jsonResponse(obj) {
   return ContentService
     .createTextOutput(JSON.stringify(obj))
@@ -128,7 +330,8 @@ function buildFullPayload() {
     members: members,
     monthlyKm: kmData.totals,
     lastSync: kmData.lastSync,
-    attendance: attData
+    attendance: attData,
+    stravaConfig: getStravaConfigSafe()
   };
 }
 
@@ -137,94 +340,89 @@ function doGet() {
 }
 
 function doPost(e) {
-  const body = JSON.parse(e.postData.contents);
-  const action = body.action || 'save';
+  try {
+    const body = JSON.parse(e.postData.contents);
+    const action = body.action || 'save';
 
-  // 1) finset tracker -> 스트라바 활동 기록 자동 적재 (중복 ID 자동 스킵)
-  if (action === 'syncActivities') {
-    const sheet = getActivitiesSheet();
-    const list = Array.isArray(body.activities) ? body.activities : [];
-    const existingIds = {};
-    const lastRow = sheet.getLastRow();
-    if (lastRow > 1) {
-      sheet.getRange(2, 1, lastRow - 1, 1).getDisplayValues().forEach(r => {
-        if (r[0]) existingIds[r[0].trim()] = true;
-      });
-    }
-
-    const nowStr = getNowKST();
-    const toAppend = [];
-    let skipped = 0;
-    list.forEach(item => {
-      const id = String(item.id || `${item.date}_${item.name}_${item.km}`).trim();
-      if (existingIds[id]) {
-        skipped += 1;
-        return;
+    if (action === 'saveStravaConfig') {
+      const props = PropertiesService.getScriptProperties();
+      if (typeof body.clubId === 'string') {
+        props.setProperty('STRAVA_CLUB_ID', extractClubId(body.clubId));
       }
-      existingIds[id] = true;
-      toAppend.push([
-        "'" + id,
-        "'" + String(item.date || '').trim(),
-        "'" + String(item.name || '').trim(),
-        parseFloat(item.km) || 0,
-        "'" + nowStr
-      ]);
-    });
-
-    if (toAppend.length > 0) {
-      sheet.getRange(sheet.getLastRow() + 1, 1, toAppend.length, 5).setValues(toAppend);
+      if (typeof body.cookie === 'string' && body.cookie.trim()) {
+        props.setProperty('STRAVA_COOKIE', body.cookie.trim());
+      }
+      if (typeof body.nameMap === 'string') {
+        props.setProperty('STRAVA_NAME_MAP', body.nameMap);
+      }
+      return jsonResponse(buildFullPayload());
     }
 
-    const payload = buildFullPayload();
-    payload.added = toAppend.length;
-    payload.skipped = skipped;
-    return jsonResponse(payload);
-  }
+    if (action === 'runStravaSync') {
+      const runs = fetchStravaClubRuns();
+      const result = appendActivitiesUnique(runs);
+      const payload = buildFullPayload();
+      payload.parsedCount = runs.length;
+      payload.added = result.added;
+      payload.skipped = result.skipped;
+      return jsonResponse(payload);
+    }
 
-  // 2) 출석 체크 & 동호회 정원 저장
-  if (action === 'saveAttendance') {
-    const sheet = getAttendanceSheet();
-    const month = body.month || getCurrentMonthKST();
-    const cap = parseInt(body.cap, 10) || 10;
-    const weeksMap = body.weeks || {};
+    if (action === 'syncActivities') {
+      const list = Array.isArray(body.activities) ? body.activities : [];
+      const result = appendActivitiesUnique(list);
+      const payload = buildFullPayload();
+      payload.added = result.added;
+      payload.skipped = result.skipped;
+      return jsonResponse(payload);
+    }
 
-    const lastRow = sheet.getLastRow();
-    const keepRows = [['월', '이름', '1주차', '2주차', '3주차', '4주차']];
-    if (lastRow > 1) {
-      const rows = sheet.getRange(2, 1, lastRow - 1, 6).getDisplayValues();
-      rows.forEach(r => {
-        const m = (r[0] || '').trim();
-        if (m !== month && m !== 'CONFIG') keepRows.push(r);
+    if (action === 'saveAttendance') {
+      const sheet = getAttendanceSheet();
+      const month = body.month || getCurrentMonthKST();
+      const cap = parseInt(body.cap, 10) || 10;
+      const weeksMap = body.weeks || {};
+
+      const lastRow = sheet.getLastRow();
+      const keepRows = [['월', '이름', '1주차', '2주차', '3주차', '4주차']];
+      if (lastRow > 1) {
+        const rows = sheet.getRange(2, 1, lastRow - 1, 6).getDisplayValues();
+        rows.forEach(r => {
+          const m = (r[0] || '').trim();
+          if (m !== month && m !== 'CONFIG') keepRows.push(r);
+        });
+      }
+      keepRows.push(['CONFIG', 'CAP', String(cap), '', '', '']);
+      Object.keys(weeksMap).forEach(name => {
+        const w = weeksMap[name] || [false, false, false, false];
+        keepRows.push([month, name, w[0] ? 'TRUE' : 'FALSE', w[1] ? 'TRUE' : 'FALSE', w[2] ? 'TRUE' : 'FALSE', w[3] ? 'TRUE' : 'FALSE']);
       });
+
+      sheet.clearContents();
+      sheet.getRange(1, 1, keepRows.length, 6).setValues(keepRows);
+      return jsonResponse(buildFullPayload());
     }
-    keepRows.push(['CONFIG', 'CAP', String(cap), '', '', '']);
-    Object.keys(weeksMap).forEach(name => {
-      const w = weeksMap[name] || [false, false, false, false];
-      keepRows.push([month, name, w[0] ? 'TRUE' : 'FALSE', w[1] ? 'TRUE' : 'FALSE', w[2] ? 'TRUE' : 'FALSE', w[3] ? 'TRUE' : 'FALSE']);
-    });
 
-    sheet.clearContents();
-    sheet.getRange(1, 1, keepRows.length, 6).setValues(keepRows);
+    // 회원명단 수정 / 추가
+    const sheet = getMembersSheet();
+    const m = body.member || {};
+    const rowData = [
+      "'" + (m.name || ''),
+      m.k10 ? "'" + m.k10 : '',
+      m.half ? "'" + m.half : '',
+      m.full ? "'" + m.full : '',
+      "'" + (m.shoes || '')
+    ];
+
+    if (typeof body.index === 'number' && body.index >= 0) {
+      const targetRow = body.index + 2;
+      sheet.getRange(targetRow, 1, 1, 5).setValues([rowData]);
+    } else {
+      sheet.appendRow(rowData);
+    }
+
     return jsonResponse(buildFullPayload());
+  } catch (err) {
+    return jsonResponse({ status: 'error', error: err.message || String(err) });
   }
-
-  // 3) 기존 회원명단 수정 / 추가
-  const sheet = getMembersSheet();
-  const m = body.member || {};
-  const rowData = [
-    "'" + (m.name || ''),
-    m.k10 ? "'" + m.k10 : '',
-    m.half ? "'" + m.half : '',
-    m.full ? "'" + m.full : '',
-    "'" + (m.shoes || '')
-  ];
-
-  if (typeof body.index === 'number' && body.index >= 0) {
-    const targetRow = body.index + 2;
-    sheet.getRange(targetRow, 1, 1, 5).setValues([rowData]);
-  } else {
-    sheet.appendRow(rowData);
-  }
-
-  return jsonResponse(buildFullPayload());
 }

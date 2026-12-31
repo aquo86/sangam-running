@@ -421,16 +421,24 @@
 
       <!-- Weekly Attendance Check Table -->
       <div class="rounded-2xl bg-slate-900 border border-slate-800 overflow-hidden">
-        <div class="px-5 py-3.5 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2">
+        <div class="px-5 py-3.5 border-b border-slate-800 flex flex-wrap items-center justify-between gap-3">
           <div>
-            <div class="text-sm font-bold text-white">화요 정기런 출석 체크 &amp; 월간 거리 (자동 집계)</div>
-            <div id="att-sync-info" class="text-xs text-slate-400">월간 거리는 구글 시트(Strava 연동)에서 자동 합산됩니다.</div>
+            <div class="text-sm font-bold text-white">화요 정기런 출석 체크 &amp; 월간 거리 (Strava 자동 집계)</div>
+            <div id="att-sync-info" class="text-xs text-slate-400">구글 시트(Strava 연동)에서 이번 달 거리를 자동 합산합니다.</div>
           </div>
-          <div class="flex items-center gap-3 text-xs">
-            <button type="button" onclick="fetchMembersFromSheet()" class="text-lime-400 hover:text-lime-300 font-semibold cursor-pointer">↻ 시트 새로고침</button>
-            <button type="button" onclick="resetAttendance()" class="text-slate-400 hover:text-lime-300 underline cursor-pointer">출석 초기화</button>
+          <div class="flex flex-wrap items-center gap-2 text-xs">
+            <button type="button" id="btn-run-strava" onclick="runStravaSync()"
+              class="px-3 py-1.5 rounded-full bg-lime-400 text-slate-950 font-bold hover:bg-lime-300 transition cursor-pointer">
+              ↻ Strava 동기화
+            </button>
+            <button type="button" onclick="openStravaModal()"
+              class="px-3 py-1.5 rounded-full bg-slate-800 border border-slate-700 text-slate-200 hover:border-slate-500 font-semibold cursor-pointer">
+              ⚙ 연동 설정
+            </button>
+            <button type="button" onclick="resetAttendance()" class="text-slate-400 hover:text-lime-300 underline cursor-pointer ml-1">출석 초기화</button>
           </div>
         </div>
+        <div id="strava-sync-banner" class="hidden px-5 py-2.5 bg-slate-950 border-b border-slate-800 text-xs"></div>
         <div class="overflow-x-auto">
           <table class="w-full text-left text-xs border-collapse">
             <thead>
@@ -591,6 +599,48 @@
         </div>
       </div>
     </section>
+  </div>
+
+  <!-- Strava Sync Config Modal -->
+  <div id="strava-modal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-md rounded-2xl bg-slate-900 border border-slate-700 p-6 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-white">Strava 클럽 연동 설정</h3>
+        <button type="button" onclick="closeStravaModal()" class="text-slate-400 hover:text-white text-lg cursor-pointer">&times;</button>
+      </div>
+      <div class="space-y-3 text-xs">
+        <div>
+          <label class="block text-slate-400 mb-1">스트라바 클럽 URL 또는 ID</label>
+          <input id="st-club" type="text" placeholder="예: https://www.strava.com/clubs/1234567"
+            class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white" />
+        </div>
+        <div>
+          <label class="block text-slate-400 mb-1">스트라바 세션 쿠키 (_strava4_session)</label>
+          <input id="st-cookie" type="password" placeholder="PC 크롬 F12 → Application → Cookies → _strava4_session 값"
+            class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white font-mono" />
+          <div id="st-cookie-status" class="text-slate-500 mt-1"></div>
+        </div>
+        <details class="rounded-xl bg-slate-950 border border-slate-800 p-3 text-slate-400">
+          <summary class="font-semibold text-slate-200 cursor-pointer">쿠키 복사 방법 (PC 크롬 30초)</summary>
+          <ol class="list-decimal pl-4 mt-2 space-y-1 leading-relaxed">
+            <li>PC 크롬에서 strava.com 로그인</li>
+            <li>F12 → Application → Cookies → https://www.strava.com</li>
+            <li><strong>_strava4_session</strong>의 Value를 복사해 위 칸에 붙여넣기</li>
+          </ol>
+        </details>
+        <div>
+          <label class="block text-slate-400 mb-1">스트라바 닉네임 → 회원명 매핑 (선택, 한 줄씩)</label>
+          <textarea id="st-namemap" rows="3" placeholder="Juho Lee=이주호&#10;Donghyuk S.=신동혁"
+            class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-xs text-white font-mono"></textarea>
+        </div>
+      </div>
+      <div class="flex items-center justify-end gap-2 pt-2">
+        <button type="button" onclick="closeStravaModal()"
+          class="px-4 py-2 rounded-full bg-slate-800 text-slate-300 text-xs font-semibold hover:bg-slate-700 cursor-pointer">취소</button>
+        <button type="button" id="btn-save-strava" onclick="saveStravaConfig()"
+          class="px-4 py-2 rounded-full bg-lime-400 text-slate-950 text-xs font-bold hover:bg-lime-300 cursor-pointer">저장하기</button>
+      </div>
+    </div>
   </div>
 
   <!-- Member Edit/Add Modal -->
@@ -1492,10 +1542,12 @@
 
     let currentSyncMonth = '';
     let lastStravaSync = '';
+    let stravaConfigState = { clubId: '', hasCookie: false, nameMap: '' };
 
     function applySheetAttendanceAndKm(data) {
       if (data.month) currentSyncMonth = data.month;
       if (data.lastSync) lastStravaSync = data.lastSync;
+      if (data.stravaConfig) stravaConfigState = data.stravaConfig;
 
       if (data.attendance) {
         if (data.attendance.cap) attState.cap = data.attendance.cap;
@@ -1533,6 +1585,82 @@
           })
         });
       } catch (e) {}
+    }
+
+    function openStravaModal() {
+      document.getElementById('st-club').value = stravaConfigState.clubId || '';
+      document.getElementById('st-cookie').value = '';
+      document.getElementById('st-namemap').value = stravaConfigState.nameMap || '';
+      document.getElementById('st-cookie-status').textContent = stravaConfigState.hasCookie
+        ? '● 쿠키가 안전하게 저장되어 있습니다. (갱신 시에만 새로 입력)'
+        : '아직 저장된 쿠키가 없습니다.';
+      document.getElementById('strava-modal').classList.remove('hidden');
+    }
+
+    function closeStravaModal() {
+      document.getElementById('strava-modal').classList.add('hidden');
+    }
+
+    async function saveStravaConfig() {
+      if (!SHEET_API_URL) return;
+      const btn = document.getElementById('btn-save-strava');
+      btn.disabled = true;
+      btn.textContent = '저장 중...';
+      try {
+        const res = await fetch(SHEET_API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'saveStravaConfig',
+            clubId: document.getElementById('st-club').value.trim(),
+            cookie: document.getElementById('st-cookie').value.trim(),
+            nameMap: document.getElementById('st-namemap').value
+          })
+        });
+        const data = await res.json();
+        if (data.status === 'error') throw new Error(data.error);
+        applySheetAttendanceAndKm(data);
+        renderAttendance();
+        closeStravaModal();
+        showStravaBanner('success', '✅ Strava 연동 설정이 저장되었습니다. 이제 [↻ Strava 동기화]를 눌러보세요!');
+      } catch (err) {
+        alert('설정 저장 실패: ' + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '저장하기';
+      }
+    }
+
+    function showStravaBanner(type, text) {
+      const el = document.getElementById('strava-sync-banner');
+      el.classList.remove('hidden', 'text-lime-300', 'text-rose-400', 'text-amber-300');
+      el.classList.add(type === 'error' ? 'text-rose-400' : type === 'info' ? 'text-amber-300' : 'text-lime-300');
+      el.textContent = text;
+    }
+
+    async function runStravaSync() {
+      if (!SHEET_API_URL) return;
+      const btn = document.getElementById('btn-run-strava');
+      btn.disabled = true;
+      btn.textContent = '동기화 중...';
+      showStravaBanner('info', '⏳ 구글 서버에서 Strava 클럽 활동을 수집하는 중입니다... (다른 앱을 쓰셔도 완료됩니다)');
+      try {
+        const res = await fetch(SHEET_API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'runStravaSync' })
+        });
+        const data = await res.json();
+        if (data.status === 'error') throw new Error(data.error);
+        applySheetAttendanceAndKm(data);
+        renderAttendance();
+        showStravaBanner('success', `✅ 동기화 완료! 총 ${data.parsedCount || 0}건 확인 → 신규 ${data.added || 0}건 추가 / 중복 ${data.skipped || 0}건 스킵`);
+      } catch (err) {
+        showStravaBanner('error', '⚠️ ' + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '↻ Strava 동기화';
+      }
     }
 
     function updateSubsidyCap() {
