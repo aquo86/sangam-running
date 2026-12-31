@@ -185,31 +185,39 @@ function parseDistKm(raw) {
   return 0;
 }
 
-function extractEntryFromFeed(item, nameMap) {
+function extractEntryFromFeed(item, nameMap, parentDate) {
   const act = item.activity || item;
   const typeStr = String(
-    act.type || act.sport_type || act.sportType || item.activityType || ''
+    act.type || act.sport_type || act.sportType || act.activity_type || item.activityType || ''
   ).toLowerCase();
-  if (typeStr && typeStr.indexOf('run') < 0 && typeStr.indexOf('달리기') < 0) {
+  if (
+    typeStr &&
+    typeStr.indexOf('run') < 0 &&
+    typeStr.indexOf('달리기') < 0 &&
+    typeStr.indexOf('treadmill') < 0 &&
+    typeStr.indexOf('트레드밀') < 0
+  ) {
     return null;
   }
 
   const rawName = String(
-    (act.athlete && (act.athlete.athleteName || act.athlete.name)) ||
-    (item.athlete && (item.athlete.athleteName || item.athlete.name)) ||
+    (act.athlete && (act.athlete.athleteName || act.athlete.name || act.athlete.athlete_name)) ||
+    (item.athlete && (item.athlete.athleteName || item.athlete.name || item.athlete.athlete_name)) ||
     act.athleteName ||
-    item.athleteName || ''
+    act.athlete_name ||
+    item.athleteName ||
+    item.athlete_name || ''
   ).trim();
 
-  let rawDist = act.distance || act.distanceText || item.distance || '';
+  let rawDist = act.distance || act.distanceText || item.distance || item.distanceText || '';
   const stats = act.stats || item.stats || [];
   if (Array.isArray(stats)) {
     for (let i = 0; i < stats.length; i++) {
       const k = String(stats[i].key || '').toLowerCase();
-      if (k.indexOf('distance') >= 0 || k === 'stat_one') {
-        const candidate = stats[i].value || '';
-        if (parseDistKm(candidate) > 0) {
-          rawDist = candidate;
+      const val = stats[i].value || '';
+      if (k.indexOf('distance') >= 0 || k === 'stat_one' || k === 'stat_two') {
+        if (parseDistKm(val) > 0) {
+          rawDist = val;
           break;
         }
       }
@@ -221,13 +229,16 @@ function extractEntryFromFeed(item, nameMap) {
     act.startDateLocal ||
     act.start_date_local ||
     act.startDate ||
+    act.start_date ||
     (act.timeAndLocation && act.timeAndLocation.displayDate) ||
     (item.timeAndLocation && item.timeAndLocation.displayDate) ||
     item.displayDate ||
-    item.startDate || '';
+    item.startDate ||
+    item.start_date ||
+    parentDate || '';
 
   const date = parseStravaDate(rawDate);
-  const idVal = act.id || item.id || (date + '_' + rawName + '_' + km);
+  const idVal = act.id || act.entity_id || item.id || item.entity_id || (date + '_' + rawName + '_' + km);
   const id = 'strava_' + String(idVal);
 
   if (!rawName || km <= 0) return null;
@@ -296,16 +307,20 @@ function fetchStravaClubRuns() {
 
     let oldestDateOnPage = '9999-99-99';
     entries.forEach(entry => {
+      const parentDate =
+        (entry.rowData && (entry.rowData.start_date || entry.rowData.displayDate)) ||
+        (entry.timeAndLocation && entry.timeAndLocation.displayDate) ||
+        entry.displayDate || '';
       if (entry.entity === 'GroupActivity' && Array.isArray(entry.rowData && entry.rowData.activities)) {
         entry.rowData.activities.forEach(sub => {
-          const parsed = extractEntryFromFeed(sub, nameMap);
+          const parsed = extractEntryFromFeed(sub, nameMap, parentDate);
           if (parsed) {
             found.push(parsed);
             if (parsed.date < oldestDateOnPage) oldestDateOnPage = parsed.date;
           }
         });
       } else {
-        const parsed = extractEntryFromFeed(entry, nameMap);
+        const parsed = extractEntryFromFeed(entry, nameMap, parentDate);
         if (parsed) {
           found.push(parsed);
           if (parsed.date < oldestDateOnPage) oldestDateOnPage = parsed.date;
